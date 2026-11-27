@@ -77,7 +77,7 @@ if(moonEl){
 /* ============================================================
    PÉTALOS DE ROSA (src/scripts/petalos.js)
    ============================================================ */
-iniciarPetalos($('#petals'), $('#petalos-frente'));
+iniciarPetalos($('#petals'));
 
 /* ?fps en la dirección enciende el medidor de cuadros por segundo */
 if(new URLSearchParams(location.search).has('fps')) import('../motion/medidor').then(m=>m.iniciarMedidor());

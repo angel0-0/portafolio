@@ -1,7 +1,7 @@
 /* ============================================================
    PÉTALOS DE ROSA
-   Tres capas de profundidad que caen con CSS. Las de lejos y en medio van detrás del
-   contenido; la de cerca, al frente. El JS solo trabaja cuando hay algo que responder:
+   Tres capas de profundidad que caen con CSS, detrás del contenido. El JS solo trabaja
+   cuando hay algo que responder:
    - al hacer scroll, la página «pasa» junto a los pétalos: al bajar dejan de caer y suben,
      al subir caen más rápido, estirados y desenfocados según la velocidad;
    - con ratón, los pétalos se apartan un poco del cursor.
@@ -12,16 +12,16 @@
 const CAPAS = {
   // arrastre: qué tanto se mueven con el scroll (1 = como si estuvieran pegados a la página).
   // Los de cerca se arrastran más que la página y los de lejos casi nada: eso da la profundidad.
-  //        cuántos (pc/cel) tamaño        opacidad      caída (s)   vaivén (px)  arrastre   plano
-  lejos: { n: [9, 6], escala: [.35, .5], op: [.18, .3], dur: [26, 36], vaiven: [8, 14], arrastre: .25, frente: false },
-  medio: { n: [6, 4], escala: [.8, 1.1], op: [.45, .7], dur: [15, 20], vaiven: [18, 30], arrastre: .6, frente: false },
-  cerca: { n: [4, 2], escala: [2.6, 3.4], op: [.5, .7], dur: [8, 11], vaiven: [36, 56], arrastre: 1.3, frente: true },
+  //        cuántos (pc/cel)  tamaño        opacidad      caída (s)   vaivén (px)  arrastre
+  lejos: { n: [14, 9], escala: [.35, .5], op: [.18, .3], dur: [26, 36], vaiven: [8, 14], arrastre: .25 },
+  medio: { n: [10, 6], escala: [.8, 1.1], op: [.45, .7], dur: [15, 20], vaiven: [18, 30], arrastre: .6 },
+  cerca: { n: [6, 3], escala: [1.6, 2.2], op: [.5, .75], dur: [9, 13], vaiven: [30, 46], arrastre: 1.1 },
 };
 const azar = ([a, b]) => a + Math.random() * (b - a);
 const HOJA = '<span class="petalo-hoja"></span>';
 
-export function iniciarPetalos(fondo, frente) {
-  if (!fondo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function iniciarPetalos(contenedor) {
+  if (!contenedor || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cel = innerWidth <= 760;
   const capas = [];
   const petalos = [];   // { el: .petalo-arrastre, arrastre, y: desplazamiento actual }
@@ -54,12 +54,11 @@ export function iniciarPetalos(fondo, frente) {
       capa.append(p);
       petalos.push({ el: p.firstElementChild, arrastre: c.arrastre, y: 0 });
     }
-    (c.frente && frente ? frente : fondo).append(capa);
+    contenedor.append(capa);
   }
-  const planos = [fondo, frente].filter(Boolean);
 
   // pestaña oculta: todo en pausa
-  document.addEventListener('visibilitychange', () => planos.forEach((p) => p.classList.toggle('pausado', document.hidden)));
+  document.addEventListener('visibilitychange', () => contenedor.classList.toggle('pausado', document.hidden));
 
   /* ---------- el scroll arrastra los pétalos ----------
      Cada pétalo se desplaza v × arrastre por cada ms de scroll (al bajar, hacia arriba).
@@ -91,7 +90,7 @@ export function iniciarPetalos(fondo, frente) {
       if (e !== c.estira) { c.estira = e; c.el.style.setProperty('--estira', e); }
     }
     const ahora = rapidez > .25;
-    if (ahora !== veloz) { veloz = ahora; planos.forEach((p) => p.classList.toggle('veloz', veloz)); }
+    if (ahora !== veloz) { veloz = ahora; contenedor.classList.toggle('veloz', veloz); }
 
     if (velocidad !== 0 || objetivo !== 0) requestAnimationFrame(cuadro);
     else { corriendo = false; tCuadro = 0; }
@@ -112,7 +111,7 @@ export function iniciarPetalos(fondo, frente) {
      del puntero; los demás regresan a su lugar. */
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const RADIO = 120, MAX = 42;
-  const esquivas = planos.flatMap((p) => [...p.querySelectorAll('.petalo-esquiva')]).map((el) => ({ el, movido: false }));
+  const esquivas = [...contenedor.querySelectorAll('.petalo-esquiva')].map((el) => ({ el, movido: false }));
   let mx = 0, my = 0, esperando = false;
   addEventListener('pointermove', (e) => {
     mx = e.clientX; my = e.clientY;

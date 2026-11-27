@@ -146,14 +146,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* ============================================================
    CAPAS AMBIENTALES: pétalos, estrellas, gatos
    ============================================================ */
-/* pétalos en dos planos:
-   - #petals, AL FONDO (z:1): encima del fondo de cada sección, debajo del contenido
-     (.wrap z:2) y de los gatos (z:3). Ahí van las capas de lejos y de en medio.
-   - #petalos-frente, AL FRENTE (z:90): la capa de cerca pasa por encima del texto, grande,
-     desenfocada y transparente, como si cruzara frente a la cámara. Queda debajo del menú
-     (150), la barra (200) y el visor de fotos (300), y nunca recibe clics. */
+/* pétalos AL FONDO: encima del fondo de cada sección (z:1),
+   debajo del contenido (.wrap z:2) y de los gatos (z:3) */
 .petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.petals.petals-frente{z-index:90}
 .petals.pausado *{animation-play-state:paused !important}
 
 /* Cada pétalo es una pila de cajas y cada caja mueve una sola cosa, todo con transform u
@@ -223,8 +218,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .petals.veloz .petalo-esquiva > .petalo-hoja{opacity:calc(var(--op) * .25)}
 /* el resplandor va en la caja de afuera: en la hoja lo cortaría la silueta */
 .petalos-capa[data-capa="medio"] .petalo-esquiva{filter:drop-shadow(0 0 4px rgba(255,45,107,.35))}
-/* cerca: grandes y fuera de foco, al frente del contenido */
-.petalos-capa[data-capa="cerca"] .petalo-esquiva{filter:blur(1.6px) drop-shadow(0 0 10px rgba(255,45,107,.35))}
+/* cerca: grandes y un poco fuera de foco, como si pasaran frente a la cámara */
+.petalos-capa[data-capa="cerca"] .petalo-esquiva{filter:blur(.7px) drop-shadow(0 0 6px rgba(255,45,107,.3))}
 
 /* cielo nocturno (solo secciones oscuras) */
 .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}

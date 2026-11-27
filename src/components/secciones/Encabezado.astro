@@ -4,9 +4,8 @@ interface Props { lang: Idioma }
 const { lang } = Astro.props;
 const tx = t(lang);
 ---
-<!-- pétalos (los llena JS; ocultos con prefers-reduced-motion): fondo y frente -->
+<!-- capa de pétalos (la llena JS; oculta con prefers-reduced-motion) -->
 <div class="petals" aria-hidden="true" id="petals"></div>
-<div class="petals petals-frente" aria-hidden="true" id="petalos-frente"></div>
 
 <!-- ===== BARRA SUPERIOR ===== -->
 <header class="topbar">
