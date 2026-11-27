@@ -29,7 +29,11 @@ import Titulo from '../Titulo.astro';
             {p.apartados.map((a) => (
               <Fragment>
                 <dt>{tx[a.etiqueta as keyof typeof tx]}</dt>
-                {a.html ? <dd set:html={a.texto[lang]} /> : <dd>{a.texto[lang]}</dd>}
+                {'lista' in a ? (
+                  <dd><ul class="case-lista">{a.lista.map((s) => (
+                    <li>{s.url ? <a href={s.url} target="_blank" rel="noopener">{s.nombre}</a> : s.nombre}</li>
+                  ))}</ul></dd>
+                ) : a.html ? <dd set:html={a.texto[lang]} /> : <dd>{a.texto[lang]}</dd>}
               </Fragment>
             ))}
             <dt>{tx.lbl_resultado}</dt>

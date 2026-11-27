@@ -401,8 +401,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .filtros button:hover{border-color:var(--neon);color:var(--neon)}
 .filtros button.active{background:var(--marfil);color:var(--tinta);border-color:var(--marfil)}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));column-gap:14px;grid-auto-rows:2px}
-.g-item{break-inside:avoid;margin-bottom:14px;opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
+.g-item{
+  break-inside:avoid;margin-bottom:14px;opacity:0;transform:translateY(22px) scale(.96);
+  transition:opacity .7s ease var(--d,0ms),transform .9s cubic-bezier(.2,.75,.2,1) var(--d,0ms);
+}
 .g-item.in{opacity:1;transform:none}
+/* cortina: un paño vino con filo dorado que sube y descubre la foto */
+.g-btn::before{
+  content:"";position:absolute;inset:0;z-index:1;border-radius:10px;pointer-events:none;
+  background:linear-gradient(0deg,#c9a227 0 3px,var(--vino) 3px);
+  transform-origin:top;transition:transform .8s cubic-bezier(.7,0,.2,1) calc(var(--d,0ms) + 120ms);
+}
+.g-item.in .g-btn::before{transform:scaleY(0)}
 .g-item.hide{display:none}
 .g-btn{
   display:block;width:100%;padding:0;border:0;background:none;position:relative;
@@ -445,7 +455,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   backdrop-filter:blur(6px);
 }
 .lightbox[hidden]{display:none}
-.lightbox img{max-width:92vw;max-height:82vh;border-radius:8px;box-shadow:0 0 60px -10px rgba(255,45,107,.25)}
+.lightbox{opacity:0;transition:opacity .35s ease}
+.lightbox.abierto{opacity:1}
+.lightbox .lb-btn,.lightbox .lb-count{opacity:0;transition:opacity .3s ease .15s}
+.lightbox.abierto .lb-btn,.lightbox.abierto .lb-count{opacity:1}
+.lightbox img{max-width:92vw;max-height:82vh;border-radius:8px;box-shadow:0 0 60px -10px rgba(255,45,107,.25);transform-origin:0 0}
 .lb-btn{
   position:absolute;background:rgba(17,17,17,.7);border:1px solid rgba(247,244,239,.3);
   color:var(--marfil);width:46px;height:46px;border-radius:50%;font-size:1.2rem;
@@ -503,6 +517,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .case dd{color:rgba(247,244,239,.85);margin-top:3px}
 .case dd a{color:var(--oro);text-underline-offset:2px}
 .case dd a:hover{color:var(--neon)}
+/* lista dentro de una tarjeta (los sitios web): una viñeta dorada por renglón */
+.case-lista{list-style:none}
+.case-lista li{position:relative;padding-left:14px}
+.case-lista li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;background:var(--oro);transform:rotate(45deg)}
 .case .metric{
   font-family:var(--serif);font-weight:700;font-size:1.95rem;line-height:1.1;color:var(--oro);
   display:block;margin-top:4px;

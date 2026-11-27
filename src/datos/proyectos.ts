@@ -3,16 +3,27 @@
 // Para agregar un proyecto: copia una ficha completa y cambia sus textos (es y en).
 // «etiqueta» es una clave de textos.ts (lbl_reto, lbl_que_es, lbl_hago, lbl_rol…).
 // «html: true» solo en textos con ligas fijas escritas aquí.
+// Un apartado puede ser una «lista» en vez de un texto (por ejemplo, los sitios web).
 
 type Texto = { es: string; en: string };
+type Apartado =
+  | { etiqueta: string; texto: Texto; html?: boolean }
+  | { etiqueta: string; lista: { nombre: string; url?: string }[] };
 export type Proyecto = {
   num: string;
   titulo: Texto;
-  apartados: { etiqueta: string; texto: Texto; html?: boolean }[];
+  apartados: Apartado[];
   cifra: Texto;
   detalle: Texto;
   enlace?: { url: string; aria: Texto };
 };
+
+// Sitios web hechos para negocios (tarjeta «Sitios web para negocios»).
+// Para agregar uno, súmalo aquí: la lista y la cifra de la tarjeta se actualizan solas.
+const sitios = [
+  { nombre: 'Maquinados Industriales Herrera', url: 'https://herrera-maquinados-web.angel-herr-808.workers.dev' },
+  { nombre: 'Kuroi Branding Studio', url: 'https://kuroi-design-web.angel-herr-808.workers.dev' },
+];
 
 export const proyectos: Proyecto[] = [
   {
@@ -30,10 +41,10 @@ export const proyectos: Proyecto[] = [
         }
       },
       {
-        "etiqueta": "lbl_hago",
+        "etiqueta": "lbl_hice_yo",
         "texto": {
-          "es": "Levanto los requerimientos con cada área (una por módulo), diseñé la base de datos y la arquitectura funcional, y colaboro en el desarrollo de los módulos apoyado en herramientas de IA.",
-          "en": "I gather requirements with each area (one per module), designed the database and the functional architecture, and collaborate on module development, supported by AI tools."
+          "es": "Levanté los requerimientos con todas las áreas de la empresa, un área por módulo; diseñé la base de datos relacional y la arquitectura funcional, y colaboré en el desarrollo de los módulos (C# / Razor) apoyado en herramientas de IA.",
+          "en": "I gathered requirements with every area of the company, one area per module; designed the relational database and the functional architecture, and collaborated on module development (C# / Razor), supported by AI tools."
         }
       }
     ],
@@ -125,10 +136,13 @@ export const proyectos: Proyecto[] = [
       {
         "etiqueta": "lbl_que_es",
         "texto": {
-          "es": "Sitios que terminan en una conversación por WhatsApp: el de <a href=\"https://herrera-maquinados-web.angel-herr-808.workers.dev\" target=\"_blank\" rel=\"noopener\">Maquinados Industriales Herrera</a> y la landing de <a href=\"https://kuroi-design-web.angel-herr-808.workers.dev\" target=\"_blank\" rel=\"noopener\">Kuroi Branding Studio</a>. Por WingFit, hechos con Astro y GSAP.",
-          "en": "Sites that end in a WhatsApp conversation: one for <a href=\"https://herrera-maquinados-web.angel-herr-808.workers.dev\" target=\"_blank\" rel=\"noopener\">Maquinados Industriales Herrera</a> and a landing page for <a href=\"https://kuroi-design-web.angel-herr-808.workers.dev\" target=\"_blank\" rel=\"noopener\">Kuroi Branding Studio</a>. Under WingFit, built with Astro and GSAP."
-        },
-        "html": true
+          "es": "Sitios y landing pages que terminan en una conversación por WhatsApp. Por WingFit, hechos con Astro y GSAP.",
+          "en": "Websites and landing pages that end in a WhatsApp conversation. Under WingFit, built with Astro and GSAP."
+        }
+      },
+      {
+        "etiqueta": "lbl_sitios",
+        "lista": sitios
       },
       {
         "etiqueta": "lbl_hago",
@@ -139,8 +153,8 @@ export const proyectos: Proyecto[] = [
       }
     ],
     "cifra": {
-      "es": "2 sitios",
-      "en": "2 sites"
+      "es": `${sitios.length} sitios`,
+      "en": `${sitios.length} sites`
     },
     "detalle": {
       "es": "con publicación automática desde GitHub",

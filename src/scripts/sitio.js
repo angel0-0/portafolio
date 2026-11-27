@@ -126,6 +126,14 @@ $$('.filtros button').forEach(b=>b.addEventListener('click', ()=>{
   masonry();
   updateGal();
   loadThumbs();
+  // las fotos que quedan vuelven a entrar, escalonadas: se esconden sin transición y el
+  // observador las destapa conforme se ven (las de debajo de «ver más», cuando se abra)
+  if(!REDUCED){
+    const visibles = $$('.g-item:not(.hide)');
+    visibles.forEach(it=>{ it.style.transition = 'none'; it.classList.remove('in'); });
+    void gal.offsetHeight;
+    visibles.forEach(it=>{ it.style.transition = ''; gObs.observe(it); });
+  }
 }));
 
 /* masonry por filas: cada item calcula su alto con width/height del img */
@@ -172,10 +180,14 @@ const thumbObs = new IntersectionObserver(es=>{
 },{rootMargin:'400px 0px'});
 thumbObs.observe(document.getElementById('fotografia'));
 
-/* revelación suave de la galería */
-const gObs = new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting){ e.target.classList.add('in'); gObs.unobserve(e.target); }
-}),{threshold:.05});
+/* revelación de la galería: las fotos que aparecen juntas entran una tras otra */
+const gObs = new IntersectionObserver(es=>{
+  es.filter(e=>e.isIntersecting).forEach((e, n)=>{
+    e.target.style.setProperty('--d', Math.min(n, 11) * 70 + 'ms');
+    e.target.classList.add('in');
+    gObs.unobserve(e.target);
+  });
+},{threshold:.05});
 $$('.g-item').forEach(it=>{
   gObs.observe(it);
   const im = it.querySelector('img');
@@ -218,30 +230,65 @@ gmBtn.addEventListener('click', ()=>{
 updateGal();
 
 const lb = $('#lightbox'), lbImg = $('#lb-img'), lbCount = $('#lb-count');
-let lbList = [], lbIdx = 0, lbReturnFocus = null;
+let lbList = [], lbIdx = 0, lbReturnFocus = null, lbCierre = null;
 function visibleItems(){ return $$('.g-item:not(.hide) .g-btn'); }
+const EASE = 'cubic-bezier(.2,.75,.2,1)';
+const miniDe = b=>{ const im = b.querySelector('img'); return im.currentSrc || im.getAttribute('src') || im.dataset.src; };
+/* medida de la foto en el visor: cabe en 92vw × 82vh con su proporción, sin pasar de los
+   1680 px de la foto completa. Se fija de antemano para que la miniatura y la foto completa
+   ocupen lo mismo y no brinque al cambiar una por otra. */
+function medidaLB(b){
+  const im = b.querySelector('img'), r = im.getAttribute('width') / im.getAttribute('height');
+  let w = Math.min(innerWidth * .92, r >= 1 ? 1680 : 1680 * r), h = w / r;
+  if(h > innerHeight * .82){ h = innerHeight * .82; w = h * r; }
+  return {w, h};
+}
+/* de la caja «a» a la caja «de»: lo que hay que mover y escalar la foto del visor */
+const desde = (de, a)=>`translate(${de.left - a.left}px,${de.top - a.top}px) scale(${de.width / a.width},${de.height / a.height})`;
 function openLB(btn){
   lbList = visibleItems();
   lbIdx = lbList.indexOf(btn);
   lbReturnFocus = btn;
-  showLB();
+  clearTimeout(lbCierre);
+  lbImg.getAnimations().forEach(a=>a.cancel());
+  showLB(0);
   lb.hidden = false;
   document.body.style.overflow = 'hidden';
+  requestAnimationFrame(()=>lb.classList.add('abierto'));
+  // la foto crece desde su miniatura hasta su lugar en el visor
+  if(!REDUCED) lbImg.animate([{transform: desde(btn.getBoundingClientRect(), lbImg.getBoundingClientRect())}, {transform:'none'}], {duration:500, easing:EASE});
   $('#lb-close').focus();
 }
-function showLB(){
-  const b = lbList[lbIdx];
-  lbImg.src = b.dataset.full;
+function showLB(dir){
+  const b = lbList[lbIdx], n = lbIdx, {w, h} = medidaLB(b);
+  lbImg.style.width = w + 'px';
+  lbImg.style.height = h + 'px';
+  lbImg.src = miniDe(b);                 // la miniatura ya está en caché: se ve al instante
   lbImg.alt = b.querySelector('img').alt;
   lbCount.textContent = (lbIdx+1) + ' / ' + lbList.length;
+  // al pasar a la siguiente o la anterior, entra deslizándose desde ese lado
+  if(dir && !REDUCED) lbImg.animate([{opacity:0, transform:`translateX(${dir * 46}px)`}, {opacity:1, transform:'none'}], {duration:340, easing:EASE});
+  // y cuando llega la foto completa, toma su lugar
+  const full = new Image();
+  full.src = b.dataset.full;
+  full.decode().then(()=>{ if(lbIdx === n && !lb.hidden) lbImg.src = full.src; }).catch(()=>{});
 }
 function closeLB(){
-  if(lb.hidden) return;
-  lb.hidden = true;
+  if(lb.hidden || !lb.classList.contains('abierto')) return;
+  lb.classList.remove('abierto');
   document.body.style.overflow = '';
-  if(lbReturnFocus) lbReturnFocus.focus();
+  // regresa a su miniatura si está a la vista; si no, solo se desvanece
+  const b = lbList[lbIdx], de = b && b.getBoundingClientRect();
+  if(!REDUCED && de && de.bottom > 0 && de.top < innerHeight){
+    lbImg.animate([{transform:'none'}, {transform: desde(de, lbImg.getBoundingClientRect())}], {duration:380, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards'});
+  }
+  lbCierre = setTimeout(()=>{
+    lb.hidden = true;
+    lbImg.getAnimations().forEach(a=>a.cancel());
+    if(lbReturnFocus) lbReturnFocus.focus({preventScroll:true});
+  }, REDUCED ? 0 : 380);
 }
-function stepLB(d){ lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(); }
+function stepLB(d){ lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(d); }
 document.addEventListener('click', e=>{
   const btn = e.target.closest('.g-btn');
   if(btn) openLB(btn);
