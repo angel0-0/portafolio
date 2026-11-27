@@ -146,26 +146,33 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* ============================================================
    CAPAS AMBIENTALES: pétalos, estrellas, gatos
    ============================================================ */
-/* pétalos AL FONDO: encima del fondo de cada sección (z:1),
-   debajo del contenido (.wrap z:2) y de los gatos (z:3) */
+/* pétalos en dos planos:
+   - #petals, AL FONDO (z:1): encima del fondo de cada sección, debajo del contenido
+     (.wrap z:2) y de los gatos (z:3). Ahí van las capas de lejos y de en medio.
+   - #petalos-frente, AL FRENTE (z:90): la capa de cerca pasa por encima del texto, grande,
+     desenfocada y transparente, como si cruzara frente a la cámara. Queda debajo del menú
+     (150), la barra (200) y el visor de fotos (300), y nunca recibe clics. */
 .petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.petals.petals-frente{z-index:90}
 .petals.pausado *{animation-play-state:paused !important}
 
-/* Tres capas de profundidad (lejos, medio, cerca). Cada pétalo es una pila de cajas y
-   cada caja mueve una sola cosa, todo con transform u opacity:
-   .petalos-capa   → el viento: la capa entera se mece despacio de un lado a otro
-   .petal          → la caída (al hacer scroll el JS cambia su velocidad: suben o caen más rápido)
-   .petalo-vaiven  → el vaivén de izquierda a derecha, y la estela con la velocidad
-   .petalo-esquiva → se aparta del cursor (lo mueve el JS)
-   .petalo-hoja    → el giro en 3D, el tamaño y el brillo */
+/* Cada pétalo es una pila de cajas y cada caja mueve una sola cosa, todo con transform u
+   opacity (lo que la tarjeta de video mueve sin redibujar):
+   .petalos-capa    → el viento: la capa entera se mece despacio de un lado a otro
+   .petal           → la caída (CSS)
+   .petalo-arrastre → el arrastre del scroll: al bajar suben, al subir caen (lo mueve el JS)
+   .petalo-vaiven   → el vaivén de izquierda a derecha, y se estira con la velocidad
+   .petalo-esquiva  → se aparta del cursor (lo mueve el JS)
+   .petalo-hoja     → el giro en 3D, el tamaño y el brillo
+   .petalo-estela   → copia desenfocada de la hoja; con velocidad aparece y la hoja se apaga */
 .petalos-capa{position:absolute;inset:0 -8vw;animation:viento var(--viento-dur) ease-in-out infinite alternate}
 @keyframes viento{
   from{transform:translateX(calc(var(--viento) * -1))}
   to{transform:translateX(var(--viento))}
 }
-.petalos-capa[data-capa="lejos"]{--viento:2vw;--viento-dur:17s}
+.petalos-capa[data-capa="lejos"]{--viento:1.5vw;--viento-dur:19s}
 .petalos-capa[data-capa="medio"]{--viento:4vw;--viento-dur:13s}
-.petalos-capa[data-capa="cerca"]{--viento:7vw;--viento-dur:9s}
+.petalos-capa[data-capa="cerca"]{--viento:8vw;--viento-dur:8s}
 .petal{
   position:absolute;top:-40px;left:var(--x);
   animation:fall var(--dur) linear var(--delay) infinite;
@@ -175,27 +182,26 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   to{transform:translateY(112vh)}
 }
 /* las cajas del pétalo son <span>: sin display:block el navegador ignora sus transformaciones */
-.petalo-vaiven,.petalo-esquiva{display:block}
+.petalo-arrastre,.petalo-vaiven,.petalo-esquiva,.petalo-estela{display:block}
 .petalo-vaiven{
   animation:vaiven var(--vaiven-dur) ease-in-out var(--delay) infinite;
-  /* estela: con el scroll rápido el pétalo se estira a lo largo y se desenfoca.
-     --estira y --desenfoque los pone el JS en cada capa, solo mientras hay velocidad */
+  /* con el scroll rápido se estira a lo largo; --estira lo pone el JS en cada capa */
   scale:1 var(--estira,1);
-  transition:scale .18s ease-out,filter .18s ease-out;
+  transition:scale .18s ease-out;
 }
-.petals.veloz .petalo-vaiven{filter:blur(var(--desenfoque,0px))}
 @keyframes vaiven{
   0%,100%{transform:translateX(calc(var(--vaiven) * -1))}
   50%{transform:translateX(var(--vaiven))}
 }
-.petalo-esquiva{perspective:220px;transition:transform .9s cubic-bezier(.16,.8,.24,1)}
+.petalo-esquiva{position:relative;perspective:220px;transition:transform .9s cubic-bezier(.16,.8,.24,1)}
 .petalo-hoja{
   display:block;position:relative;width:16px;height:14px;
   /* silueta de pétalo de rosa: ancho arriba con una muesca suave, angosto en la base */
-  clip-path:path("M8 14C4 12.5 1 9 1 5.2 1 2.4 3.2.8 5.6 1.4 6.8 1.7 7.5 2.3 8 2.9 8.5 2.3 9.2 1.7 10.4 1.4 12.8.8 15 2.4 15 5.2 15 9 12 12.5 8 14Z");
+  clip-path:path("M8 14C4.2 12.6 1.2 9.2 1 5.4.9 2.6 3 .9 5.6 1.1 6.8 1.2 7.5 1.6 8 2 8.6 1.5 9.6 1 11 1.1 13.4 1.3 15.1 3 15 5.6 14.8 9.4 11.8 12.6 8 14Z");
   background:linear-gradient(to top, #3d0c16 0%, var(--vino) 35%, #a3303f 75%, #c64a63 100%);
   opacity:var(--op);
   animation:giro var(--giro-dur) linear var(--delay) infinite;
+  transition:opacity .2s ease-out;
 }
 /* el giro sobre un eje inclinado distinto para cada pétalo: al voltearse se ve de canto */
 @keyframes giro{
@@ -209,10 +215,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   opacity:0;animation:brillo var(--giro-dur) linear var(--delay) infinite;
 }
 @keyframes brillo{0%,45%,100%{opacity:0}22%{opacity:.75}72%{opacity:.3}}
+/* estela: el desenfoque es fijo (se dibuja una vez); con velocidad solo cambia la
+   transparencia, que no obliga a redibujar */
+.petalo-estela{position:absolute;inset:0;filter:blur(2.5px);opacity:0;transition:opacity .2s ease-out}
+.petalo-estela .petalo-hoja{opacity:calc(var(--op) * 1.3)}
+.petals.veloz .petalo-estela{opacity:1}
+.petals.veloz .petalo-esquiva > .petalo-hoja{opacity:calc(var(--op) * .25)}
 /* el resplandor va en la caja de afuera: en la hoja lo cortaría la silueta */
 .petalos-capa[data-capa="medio"] .petalo-esquiva{filter:drop-shadow(0 0 4px rgba(255,45,107,.35))}
-/* cerca: grandes y un poco fuera de foco, como si pasaran frente a la cámara */
-.petalos-capa[data-capa="cerca"] .petalo-esquiva{filter:blur(.7px) drop-shadow(0 0 6px rgba(255,45,107,.3))}
+/* cerca: grandes y fuera de foco, al frente del contenido */
+.petalos-capa[data-capa="cerca"] .petalo-esquiva{filter:blur(1.6px) drop-shadow(0 0 10px rgba(255,45,107,.35))}
 
 /* cielo nocturno (solo secciones oscuras) */
 .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}

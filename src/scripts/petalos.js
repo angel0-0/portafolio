@@ -1,35 +1,36 @@
 /* ============================================================
    PÉTALOS DE ROSA
-   Tres capas de profundidad que caen con CSS (no cuesta nada al navegador mientras nadie se
-   mueve). El JS solo trabaja cuando hay algo que responder:
+   Tres capas de profundidad que caen con CSS. Las de lejos y en medio van detrás del
+   contenido; la de cerca, al frente. El JS solo trabaja cuando hay algo que responder:
    - al hacer scroll, la página «pasa» junto a los pétalos: al bajar dejan de caer y suben,
      al subir caen más rápido, estirados y desenfocados según la velocidad;
    - con ratón, los pétalos se apartan un poco del cursor.
+   En cada cuadro solo se mueven posiciones (transform): nada se redibuja.
    Con «reducir movimiento» no se crea ninguno.
    ============================================================ */
 
 const CAPAS = {
   // arrastre: qué tanto se mueven con el scroll (1 = como si estuvieran pegados a la página).
-  // Los de cerca se arrastran más que los de lejos: eso da la profundidad.
-  //        cuántos (pc / cel)  tamaño        opacidad      caída (s)   vaivén (px)  arrastre
-  lejos: { n: [8, 5], escala: [.45, .65], op: [.22, .38], dur: [22, 30], vaiven: [10, 18], arrastre: .3 },
-  medio: { n: [6, 4], escala: [.85, 1.15], op: [.45, .7], dur: [14, 19], vaiven: [18, 30], arrastre: .6 },
-  cerca: { n: [3, 2], escala: [1.6, 2.2], op: [.5, .75], dur: [9, 13], vaiven: [30, 46], arrastre: 1 },
+  // Los de cerca se arrastran más que la página y los de lejos casi nada: eso da la profundidad.
+  //        cuántos (pc/cel) tamaño        opacidad      caída (s)   vaivén (px)  arrastre   plano
+  lejos: { n: [9, 6], escala: [.35, .5], op: [.18, .3], dur: [26, 36], vaiven: [8, 14], arrastre: .25, frente: false },
+  medio: { n: [6, 4], escala: [.8, 1.1], op: [.45, .7], dur: [15, 20], vaiven: [18, 30], arrastre: .6, frente: false },
+  cerca: { n: [4, 2], escala: [2.6, 3.4], op: [.5, .7], dur: [8, 11], vaiven: [36, 56], arrastre: 1.3, frente: true },
 };
 const azar = ([a, b]) => a + Math.random() * (b - a);
+const HOJA = '<span class="petalo-hoja"></span>';
 
-export function iniciarPetalos(contenedor) {
-  if (!contenedor || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function iniciarPetalos(fondo, frente) {
+  if (!fondo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cel = innerWidth <= 760;
   const capas = [];
-  const caidas = [];   // { anim, dur (ms), arrastre } de cada pétalo
-  const giros = [];    // animaciones del giro y el brillo
+  const petalos = [];   // { el: .petalo-arrastre, arrastre, y: desplazamiento actual }
 
   for (const [nombre, c] of Object.entries(CAPAS)) {
     const capa = document.createElement('div');
     capa.className = 'petalos-capa';
     capa.dataset.capa = nombre;
-    capas.push({ el: capa, arrastre: c.arrastre });
+    capas.push({ el: capa, arrastre: c.arrastre, estira: 1 });
 
     for (let i = 0; i < c.n[cel ? 1 : 0]; i++) {
       const p = document.createElement('span');
@@ -49,57 +50,51 @@ export function iniciarPetalos(contenedor) {
         `--ex:${Math.cos(ang).toFixed(2)}`,
         `--ey:${Math.sin(ang).toFixed(2)}`,
       ].join(';');
-      p.innerHTML = '<span class="petalo-vaiven"><span class="petalo-esquiva"><span class="petalo-hoja"></span></span></span>';
+      p.innerHTML = `<span class="petalo-arrastre"><span class="petalo-vaiven"><span class="petalo-esquiva">${HOJA}<span class="petalo-estela">${HOJA}</span></span></span></span>`;
       capa.append(p);
+      petalos.push({ el: p.firstElementChild, arrastre: c.arrastre, y: 0 });
     }
-    contenedor.append(capa);
+    (c.frente && frente ? frente : fondo).append(capa);
   }
-  // las animaciones CSS ya creadas, para cambiarles la velocidad con el scroll
-  for (const p of contenedor.querySelectorAll('.petal')) {
-    const capa = capas.find((c) => c.el.contains(p));
-    for (const a of p.getAnimations({ subtree: true })) {
-      if (a.animationName === 'fall') {
-        const dur = parseFloat(p.style.getPropertyValue('--dur')) * 1000;
-        // Al correr hacia atrás, una animación que llega a su inicio se da por terminada y el
-        // pétalo se congela. Se adelanta mil vueltas completas: se ve igual y nunca llega.
-        a.currentTime = (a.currentTime ?? 0) + dur * 1000;
-        caidas.push({ anim: a, dur, arrastre: capa.arrastre });
-      }
-      else if (a.animationName === 'giro' || a.animationName === 'brillo') giros.push(a);
-    }
-  }
+  const planos = [fondo, frente].filter(Boolean);
 
   // pestaña oculta: todo en pausa
-  document.addEventListener('visibilitychange', () => contenedor.classList.toggle('pausado', document.hidden));
+  document.addEventListener('visibilitychange', () => planos.forEach((p) => p.classList.toggle('pausado', document.hidden)));
 
   /* ---------- el scroll arrastra los pétalos ----------
-     Cada pétalo recorre 118vh en lo que dura su caída. Al hacer scroll a v px/ms, su
-     velocidad en pantalla pasa a ser la suya menos v × arrastre; eso se logra cambiando la
-     velocidad de su animación (playbackRate), que puede ser negativa: entonces sube. Como
-     la animación es infinita, el pétalo que sale por arriba vuelve a entrar por abajo.
-     El cálculo solo corre mientras hay scroll y unos instantes después, hasta asentarse. */
-  let ultimoY = scrollY, ultimoT = performance.now(), objetivo = 0, velocidad = 0, corriendo = false, quieto = null;
-  const recorrido = () => innerHeight * 1.18;
+     Cada pétalo se desplaza v × arrastre por cada ms de scroll (al bajar, hacia arriba).
+     El que sale por arriba salta abajo, y al revés, siempre fuera de la vista: así siguen
+     entrando sin cortes. Solo corre mientras hay scroll y un instante después. */
+  let ultimoY = scrollY, ultimoT = performance.now(), objetivo = 0, velocidad = 0;
+  let corriendo = false, quieto = null, tCuadro = 0, veloz = false;
 
-  const cuadro = () => {
-    velocidad += (objetivo - velocidad) * .22;          // suaviza: ni arranca ni frena en seco
-    if (Math.abs(velocidad) < .004 && objetivo === 0) velocidad = 0;
-    const r = recorrido();
-    for (const c of caidas) {
-      c.anim.playbackRate = Math.max(-30, Math.min(30, 1 - velocidad * c.arrastre * c.dur / r));
-    }
-    // giran más rápido en el remolino
-    const giro = 1 + Math.min(4, Math.abs(velocidad) * 1.5);
-    for (const g of giros) g.playbackRate = giro;
-    // estela: se estiran a lo largo y se desenfocan, más los de cerca
-    const rapidez = Math.min(1, Math.abs(velocidad) / 3);   // 3 px/ms ya es estela completa
+  const cuadro = (t) => {
+    const dt = Math.min(50, t - (tCuadro || t));
+    tCuadro = t;
+    velocidad += (objetivo - velocidad) * .25;          // suaviza: ni arranca ni frena en seco
+    if (Math.abs(velocidad) < .01 && objetivo === 0) velocidad = 0;
+
+    const alto = innerHeight, vuelta = alto * 1.18;
+    // primero se leen todas las posiciones y luego se escriben: un solo cálculo por cuadro
+    const tops = petalos.map((p) => p.el.getBoundingClientRect().top);
+    petalos.forEach((p, i) => {
+      p.y -= velocidad * p.arrastre * dt;
+      if (tops[i] < -80) p.y += vuelta;                  // salió por arriba: entra por abajo
+      else if (tops[i] > alto + 80) p.y -= vuelta;       // salió por abajo: vuelve arriba
+      p.el.style.transform = `translateY(${p.y.toFixed(1)}px)`;
+    });
+
+    // estela: se estiran a lo largo (más los de cerca) y cambian a su copia desenfocada
+    const rapidez = Math.min(1, Math.abs(velocidad) / 2.5);   // 2.5 px/ms ya es estela completa
     for (const c of capas) {
-      c.el.style.setProperty('--estira', (1 + rapidez * 2.2 * c.arrastre).toFixed(2));
-      c.el.style.setProperty('--desenfoque', (rapidez * 3 * c.arrastre).toFixed(2) + 'px');
+      const e = Math.round((1 + rapidez * 1.8 * c.arrastre) * 10) / 10;
+      if (e !== c.estira) { c.estira = e; c.el.style.setProperty('--estira', e); }
     }
-    contenedor.classList.toggle('veloz', rapidez > .05);
+    const ahora = rapidez > .25;
+    if (ahora !== veloz) { veloz = ahora; planos.forEach((p) => p.classList.toggle('veloz', veloz)); }
+
     if (velocidad !== 0 || objetivo !== 0) requestAnimationFrame(cuadro);
-    else corriendo = false;
+    else { corriendo = false; tCuadro = 0; }
   };
 
   addEventListener('scroll', () => {
@@ -117,7 +112,7 @@ export function iniciarPetalos(contenedor) {
      del puntero; los demás regresan a su lugar. */
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const RADIO = 120, MAX = 42;
-  const esquivas = [...contenedor.querySelectorAll('.petalo-esquiva')].map((el) => ({ el, movido: false }));
+  const esquivas = planos.flatMap((p) => [...p.querySelectorAll('.petalo-esquiva')]).map((el) => ({ el, movido: false }));
   let mx = 0, my = 0, esperando = false;
   addEventListener('pointermove', (e) => {
     mx = e.clientX; my = e.clientY;
