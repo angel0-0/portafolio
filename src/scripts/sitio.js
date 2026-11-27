@@ -2,6 +2,8 @@
    de idioma: ahora cada idioma tiene su propia dirección (/ y /en/) y los textos ya vienen
    escritos en el HTML. */
 
+import { iniciarPetalos } from './petalos.js';
+
 /* ============================================================
    UTILIDADES
    ============================================================ */
@@ -73,22 +75,12 @@ if(moonEl){
 }
 
 /* ============================================================
-   PÉTALOS DE ROSA
+   PÉTALOS DE ROSA (src/scripts/petalos.js)
    ============================================================ */
-if(!REDUCED){
-  const layer = $('#petals');
-  for(let i=0;i<14;i++){
-    const p = document.createElement('span');
-    p.className = 'petal';
-    p.style.left = Math.random()*100 + 'vw';
-    const sc = .6 + Math.random()*.9;
-    p.style.transform = `scale(${sc})`;
-    p.style.animationDuration = (9 + Math.random()*10) + 's';
-    p.style.animationDelay = (-Math.random()*18) + 's';
-    p.style.opacity = .35 + Math.random()*.45;
-    layer.appendChild(p);
-  }
-}
+iniciarPetalos($('#petals'));
+
+/* ?fps en la dirección enciende el medidor de cuadros por segundo */
+if(new URLSearchParams(location.search).has('fps')) import('../motion/medidor').then(m=>m.iniciarMedidor());
 
 /* ============================================================
    GATOS — Kami y Orión

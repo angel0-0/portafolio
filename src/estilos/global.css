@@ -149,22 +149,63 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* pétalos AL FONDO: encima del fondo de cada sección (z:1),
    debajo del contenido (.wrap z:2) y de los gatos (z:3) */
 .petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.petals.pausado *{animation-play-state:paused !important}
+
+/* Tres capas de profundidad (lejos, medio, cerca). Cada pétalo es una pila de cajas y
+   cada caja mueve una sola cosa, todo con transform u opacity:
+   .petalos-capa   → el viento: la capa entera se mece despacio de un lado a otro
+   .petalos-rafaga → la ráfaga al hacer scroll (la mueve el JS y vuelve sola)
+   .petal          → la caída
+   .petalo-vaiven  → el vaivén de izquierda a derecha
+   .petalo-esquiva → se aparta del cursor (lo mueve el JS)
+   .petalo-hoja    → el giro en 3D, el tamaño y el brillo */
+.petalos-capa{position:absolute;inset:0 -8vw;animation:viento var(--viento-dur) ease-in-out infinite alternate}
+@keyframes viento{
+  from{transform:translateX(calc(var(--viento) * -1))}
+  to{transform:translateX(var(--viento))}
+}
+.petalos-capa[data-capa="lejos"]{--viento:2vw;--viento-dur:17s}
+.petalos-capa[data-capa="medio"]{--viento:4vw;--viento-dur:13s}
+.petalos-capa[data-capa="cerca"]{--viento:7vw;--viento-dur:9s}
+.petalos-rafaga{position:absolute;inset:0;transition:transform 1.6s cubic-bezier(.16,.8,.24,1)}
 .petal{
-  position:absolute;top:-30px;
-  width:14px;height:11px;
-  background:radial-gradient(ellipse at 30% 30%, #a3303f 0%, var(--vino) 70%);
-  border-radius:80% 10% 80% 10%;
-  filter:drop-shadow(0 0 4px rgba(255,45,107,.35));
-  animation:fall linear infinite;
-  opacity:.8;
+  position:absolute;top:-40px;left:var(--x);
+  animation:fall var(--dur) linear var(--delay) infinite;
 }
 @keyframes fall{
-  0%{transform:translateY(-4vh) rotate(0deg) translateX(0)}
-  25%{transform:translateY(26vh) rotate(160deg) translateX(26px)}
-  50%{transform:translateY(52vh) rotate(310deg) translateX(-18px)}
-  75%{transform:translateY(78vh) rotate(460deg) translateX(20px)}
-  100%{transform:translateY(106vh) rotate(620deg) translateX(-8px)}
+  from{transform:translateY(-6vh)}
+  to{transform:translateY(112vh)}
 }
+.petalo-vaiven{animation:vaiven var(--vaiven-dur) ease-in-out var(--delay) infinite}
+@keyframes vaiven{
+  0%,100%{transform:translateX(calc(var(--vaiven) * -1))}
+  50%{transform:translateX(var(--vaiven))}
+}
+.petalo-esquiva{perspective:220px;transition:transform .9s cubic-bezier(.16,.8,.24,1)}
+.petalo-hoja{
+  display:block;position:relative;width:16px;height:14px;
+  /* silueta de pétalo de rosa: ancho arriba con una muesca suave, angosto en la base */
+  clip-path:path("M8 14C4 12.5 1 9 1 5.2 1 2.4 3.2.8 5.6 1.4 6.8 1.7 7.5 2.3 8 2.9 8.5 2.3 9.2 1.7 10.4 1.4 12.8.8 15 2.4 15 5.2 15 9 12 12.5 8 14Z");
+  background:linear-gradient(to top, #3d0c16 0%, var(--vino) 35%, #a3303f 75%, #c64a63 100%);
+  opacity:var(--op);
+  animation:giro var(--giro-dur) linear var(--delay) infinite;
+}
+/* el giro sobre un eje inclinado distinto para cada pétalo: al voltearse se ve de canto */
+@keyframes giro{
+  from{transform:scale(var(--escala)) rotate3d(var(--ex),var(--ey),.35,0deg)}
+  to{transform:scale(var(--escala)) rotate3d(var(--ex),var(--ey),.35,360deg)}
+}
+/* el brillo: cuando el pétalo queda de frente a la luz se aclara un momento */
+.petalo-hoja::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse at 40% 25%, #ff9ab6 0%, rgba(255,45,107,.5) 45%, transparent 80%);
+  opacity:0;animation:brillo var(--giro-dur) linear var(--delay) infinite;
+}
+@keyframes brillo{0%,45%,100%{opacity:0}22%{opacity:.75}72%{opacity:.3}}
+/* el resplandor va en la caja de afuera: en la hoja lo cortaría la silueta */
+.petalos-capa[data-capa="medio"] .petalo-esquiva{filter:drop-shadow(0 0 4px rgba(255,45,107,.35))}
+/* cerca: grandes y un poco fuera de foco, como si pasaran frente a la cámara */
+.petalos-capa[data-capa="cerca"] .petalo-esquiva{filter:blur(.7px) drop-shadow(0 0 6px rgba(255,45,107,.3))}
 
 /* cielo nocturno (solo secciones oscuras) */
 .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -557,7 +598,7 @@ footer .k{color:rgba(201,162,39,.5)}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
-  .petal,.cat-float{display:none !important}
+  .petals,.cat-float{display:none !important}
   .rev{opacity:1;transform:none}
   .g-item{opacity:1;transform:none}
   .g-btn img{opacity:1}
