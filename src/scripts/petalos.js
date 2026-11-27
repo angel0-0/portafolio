@@ -27,21 +27,26 @@ export function iniciarPetalos(contenedor) {
   const capas = [];
   const petalos = [];   // { el: .petalo-arrastre, arrastre, y: desplazamiento actual }
 
-  for (const [nombre, c] of Object.entries(CAPAS)) {
+  Object.entries(CAPAS).forEach(([nombre, c], k) => {
     const capa = document.createElement('div');
     capa.className = 'petalos-capa';
     capa.dataset.capa = nombre;
     const vaivenes = [];
     capas.push({ vaivenes, arrastre: c.arrastre, estira: 1 });
 
-    for (let i = 0; i < c.n[cel ? 1 : 0]; i++) {
+    // Reparto parejo: el ancho se parte en tantas franjas como pétalos y cada uno cae en
+    // un punto al azar de la suya. Con azar puro a veces se amontonaban de un lado.
+    // Las capas se recorren un tercio de franja entre sí para que no queden alineadas.
+    const n = c.n[cel ? 1 : 0];
+    const franjas = [...Array(n).keys()].sort(() => Math.random() - .5);
+    for (let i = 0; i < n; i++) {
       const p = document.createElement('span');
       p.className = 'petal';
       const dur = azar(c.dur);
       // eje de giro inclinado al azar: cada pétalo se voltea distinto
       const ang = Math.random() * Math.PI * 2;
       p.style.cssText = [
-        `--x:${Math.random() * 100}%`,
+        `--x:${(((franjas[i] + .15 + Math.random() * .7 + k / 3) / n) % 1 * 100).toFixed(2)}%`,
         `--dur:${dur}s`,
         `--delay:${-Math.random() * dur}s`,
         `--vaiven:${azar(c.vaiven)}px`,
@@ -59,7 +64,7 @@ export function iniciarPetalos(contenedor) {
       petalos.push({ el: p.firstElementChild, arrastre: c.arrastre, y: 0 });
     }
     contenedor.append(capa);
-  }
+  });
 
   // pestaña oculta: todo en pausa
   document.addEventListener('visibilitychange', () => contenedor.classList.toggle('pausado', document.hidden));
