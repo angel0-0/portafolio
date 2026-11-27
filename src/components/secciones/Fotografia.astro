@@ -17,6 +17,7 @@ const galeria = await Promise.all(fotos.map(async ({ archivo, cat }) => {
   const full = await getImage({ src, format: 'webp', quality: 82 });
   return { cat, ancho, alto, mini: mini.src, full: full.src };
 }));
+import Titulo from '../Titulo.astro';
 ---
 <!-- ===== 02 · FOTOGRAFÍA ===== -->
 <section class="section fade-top" id="fotografia" style="--fade-from:var(--negro)">
@@ -25,8 +26,8 @@ const galeria = await Promise.all(fotos.map(async ({ archivo, cat }) => {
   <span class="kanji" aria-hidden="true">月</span>
   <div class="wrap" style="position:relative">
     <div class="foto-head">
-      <p class="kicker">{tx.foto_kicker}</p>
-      <h2 class="s-title serif-title">{tx.foto_title}</h2>
+      <p class="kicker revela">{tx.foto_kicker}</p>
+      <Titulo texto={tx.foto_title} clase="s-title serif-title" />
       <p>{tx.foto_copy}</p>
     </div>
     <div class="filtros" role="group" aria-label={tx.a_filtros}>

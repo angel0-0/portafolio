@@ -33,7 +33,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){ toggleMenu(false); closeL
 const revObs = new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){ e.target.classList.add('vis'); revObs.unobserve(e.target); }
 }),{threshold:.12});
-$$('.rev').forEach(el=>revObs.observe(el));
+$$('.rev, .revela').forEach(el=>revObs.observe(el));
 
 /* ============================================================
    CIELO NOCTURNO — estrellas en secciones oscuras

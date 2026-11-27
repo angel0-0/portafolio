@@ -3,13 +3,14 @@ import { t, ruta, cv, portada, type Idioma } from '../../lib/i18n';
 interface Props { lang: Idioma }
 const { lang } = Astro.props;
 const tx = t(lang);
+import Titulo from '../Titulo.astro';
 ---
 <!-- ===== 05 · CONTACTO ===== -->
 <section class="section fade-top fade-bottom" id="contacto" style="--fade-from:#050705;--fade-to:var(--negro)">
   <span class="kanji" aria-hidden="true">星</span>
   <div class="wrap" style="position:relative">
-    <p class="kicker">{tx.contacto_kicker}</p>
-    <h2 class="s-title serif-title">{tx.contacto_title}</h2>
+    <p class="kicker revela">{tx.contacto_kicker}</p>
+    <Titulo texto={tx.contacto_title} clase="s-title serif-title" />
     <a class="contact-cta" href="mailto:angel.herr.808@gmail.com">{tx.contacto_cta}</a>
     <div class="contact-links">
       <a href="https://www.instagram.com/angel.808_" target="_blank" rel="noopener">Instagram</a>

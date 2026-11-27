@@ -66,6 +66,15 @@ button{font-family:inherit;cursor:pointer}
 .rev{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
 .rev.vis{opacity:1;transform:none}
 
+/* títulos que se revelan al llegar (componente Titulo): cada palabra sube desde su
+   máscara, una tras otra. La etiqueta de arriba entra deslizándose. Sin JS no se esconden. */
+.tr-mascara{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.tr-palabra{display:inline-block}
+.js .revela .tr-palabra{transform:translateY(110%) rotate(4deg);transition:transform .85s cubic-bezier(.2,.75,.2,1) calc(.12s + var(--i) * 90ms)}
+.js .revela.vis .tr-palabra{transform:none}
+.js .kicker.revela{opacity:0;transform:translateX(-18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.2,1)}
+.js .kicker.revela.vis{opacity:1;transform:none}
+
 /* tag de placeholder (marcado a propósito — ver brief §8) */
 .ph-tag{
   display:inline-block;font-family:var(--mono);font-size:.62rem;
@@ -498,6 +507,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   font-family:var(--serif);font-weight:700;font-size:1.95rem;line-height:1.1;color:var(--oro);
   display:block;margin-top:4px;
 }
+/* la cifra entra con un golpe cuando aparece su tarjeta: llega grande y desenfocada,
+   con un destello, y se asienta en dorado (solo las tarjetas originales, no sus copias) */
+.js .case.vis .metric > span:first-child{display:inline-block;animation:cifra .9s cubic-bezier(.2,.75,.2,1) .35s both}
+@keyframes cifra{
+  0%{opacity:0;transform:scale(1.45);filter:blur(6px);text-shadow:0 0 0 transparent}
+  45%{opacity:1;filter:blur(0);text-shadow:0 0 18px rgba(255,214,120,.9)}
+  100%{opacity:1;transform:none;filter:none;text-shadow:0 0 0 transparent}
+}
 .case .metric small{display:block;font-family:var(--mono);margin-top:5px;font-size:.72rem;font-weight:400;line-height:1.55;color:rgba(247,244,239,.6)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .tools span{
@@ -670,7 +687,7 @@ footer .k{color:rgba(201,162,39,.5)}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   .petals,.cat-float{display:none !important}
   .hero-photo::after{display:none}
-  *,*::before,*::after{animation-delay:0s !important}
+  *,*::before,*::after{animation-delay:0s !important;transition-delay:0s !important}
   .rev{opacity:1;transform:none}
   .g-item{opacity:1;transform:none}
   .g-btn img{opacity:1}

@@ -4,14 +4,15 @@ import { proyectos } from '../../datos/proyectos';
 interface Props { lang: Idioma }
 const { lang } = Astro.props;
 const tx = t(lang);
+import Titulo from '../Titulo.astro';
 ---
 <!-- ===== 03 · SISTEMAS ===== -->
 <section class="section fade-top" id="sistemas" style="--fade-from:var(--negro)">
   <div class="stars" aria-hidden="true"></div>
   <span class="kanji" aria-hidden="true">光</span>
   <div class="wrap" style="position:relative">
-    <p class="kicker">{tx.sis_kicker}</p>
-    <h2 class="s-title tech-title">{tx.sis_title}</h2>
+    <p class="kicker revela">{tx.sis_kicker}</p>
+    <Titulo texto={tx.sis_title} clase="s-title tech-title" />
     <p style="max-width:60ch">{tx.sis_copy}</p>
 
     <div class="case-nav">
@@ -47,7 +48,7 @@ const tx = t(lang);
 
     <div class="servicios">
       <p class="kicker rev">{tx.serv_kicker}</p>
-      <h3 class="serv-title rev">{tx.serv_title}</h3>
+      <Titulo texto={tx.serv_title} clase="serv-title" como="h3" />
       <div class="serv-grid">
         <div class="serv rev"><span class="n">SRV_01</span><h4>{tx.s1_t}</h4><p>{tx.s1_p}</p></div>
         <div class="serv rev"><span class="n">SRV_02</span><h4>{tx.s2_t}</h4><p>{tx.s2_p}</p></div>

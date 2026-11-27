@@ -1,0 +1,16 @@
+---
+// Título de sección que se revela al llegar a él: cada palabra sube desde una máscara,
+// una tras otra. El texto queda escrito tal cual (con sus espacios), así que se lee
+// igual en lectores de pantalla y en Google.
+interface Props {
+  texto: string;
+  clase?: string;
+  estilo?: string;
+  como?: 'h2' | 'h3';
+}
+const { texto, clase = '', estilo, como: Etiqueta = 'h2' } = Astro.props;
+const palabras = texto.split(' ');
+---
+<Etiqueta class={`${clase} revela`} style={estilo}>{palabras.map((p, i) => (
+  <Fragment>{i > 0 && ' '}<span class="tr-mascara"><span class="tr-palabra" style={`--i:${i}`}>{p}</span></span></Fragment>
+))}</Etiqueta>

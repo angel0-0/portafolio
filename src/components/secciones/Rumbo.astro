@@ -3,14 +3,15 @@ import { t, ruta, cv, portada, type Idioma } from '../../lib/i18n';
 interface Props { lang: Idioma }
 const { lang } = Astro.props;
 const tx = t(lang);
+import Titulo from '../Titulo.astro';
 ---
 <!-- ===== 04 · HACIA DÓNDE VOY ===== -->
 <section class="section fade-top" id="rumbo" style="--fade-from:#110F12">
   <div class="stars" aria-hidden="true"></div>
   <span class="kanji" aria-hidden="true">闇</span>
   <div class="wrap" style="position:relative">
-    <p class="kicker" style="color:#28e98c">{tx.rumbo_kicker}</p>
-    <h2 class="s-title tech-title" style="color:#28e98c">{tx.rumbo_title}</h2>
+    <p class="kicker revela" style="color:#28e98c">{tx.rumbo_kicker}</p>
+    <Titulo texto={tx.rumbo_title} clase="s-title tech-title" estilo="color:#28e98c" />
     <div class="term rev">
       <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>angel@futuro:~</span></div>
       <div class="term-body" id="term-body">
