@@ -278,6 +278,58 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(1.3rem,3vw,1.7rem);
   color:#d98ca0;margin:18px 0 10px;
 }
+/* texto que solo leen los lectores de pantalla (el visible va partido en letras) */
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- entrada del hero (solo CSS; el texto ya viene en el HTML) ----------
+   Orden: «portafolio» → «Angel» letra por letra → «Herrera» y su brillo → el lema se
+   escribe solo → la bio → los botones. La foto se descubre con una cortina al mismo tiempo.
+   Con «reducir movimiento» todo aparece ya en su lugar (ver el final del archivo). */
+.entra{animation:entra .8s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.h-nombre,.h-apellido{display:inline-block}
+.h-letra{
+  display:inline-block;
+  animation:h-letra .9s cubic-bezier(.2,.75,.2,1) both;
+  animation-delay:calc(var(--base) + var(--i) * 65ms);
+}
+.h-nombre{--base:.15s}
+.h-apellido{--base:.5s}
+/* cada letra sube, se enfoca y se acomoda con un pequeño rebote */
+@keyframes h-letra{
+  0%{opacity:0;transform:translateY(.45em) rotate(6deg);filter:blur(8px)}
+  60%{opacity:1;filter:blur(0)}
+  80%{transform:translateY(-.05em) rotate(0)}
+  100%{opacity:1;transform:none;filter:none}
+}
+/* «Herrera»: al terminar de llegar, un brillo dorado recorre el contorno una vez */
+.hero h1 .h-apellido{
+  background:linear-gradient(100deg,transparent 35%,rgba(255,226,150,.95) 50%,transparent 65%) no-repeat;
+  background-size:250% 100%;background-position:150% 0;
+  -webkit-background-clip:text;background-clip:text;
+  animation:h-brillo 1.3s ease-in-out 1.35s both;
+}
+@keyframes h-brillo{to{background-position:-60% 0}}
+/* el lema se escribe solo, con su cursor */
+.h-palabra{white-space:nowrap}
+.h-tecla{animation:h-tecla .01s linear calc(1.05s + var(--i) * 32ms) both}
+@keyframes h-tecla{from{opacity:0}}
+.h-cursor{
+  display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.12em;
+  background:#d98ca0;opacity:0;
+  animation:h-cursor 2.6s steps(1) 1s both;
+}
+@keyframes h-cursor{0%,12%,30%,48%,66%{opacity:1}6%,24%,42%,60%,100%{opacity:0}}
+/* la foto: una cortina vino con filo dorado sube y la descubre; la foto se asienta */
+.hero-photo{animation:entra .6s ease-out .1s both}
+.hero-photo::after{
+  content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;
+  background:linear-gradient(0deg,#c9a227 0 3%,#5e1622 3% 100%);
+  transform-origin:top;animation:h-cortina 1.05s cubic-bezier(.7,0,.2,1) .35s both;
+}
+@keyframes h-cortina{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+.hero-photo img{animation:h-foto 1.8s cubic-bezier(.2,.7,.2,1) .35s both}
+@keyframes h-foto{from{transform:scale(1.18)}}
 .hero-bio{max-width:54ch;color:rgba(247,244,239,.85);margin-top:14px;font-family:var(--body);font-size:1.05rem;line-height:1.7}
 .hero-photo{
   width:min(290px,70vw);aspect-ratio:1;border-radius:50%;margin:0 auto;
@@ -617,6 +669,8 @@ footer .k{color:rgba(201,162,39,.5)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   .petals,.cat-float{display:none !important}
+  .hero-photo::after{display:none}
+  *,*::before,*::after{animation-delay:0s !important}
   .rev{opacity:1;transform:none}
   .g-item{opacity:1;transform:none}
   .g-btn img{opacity:1}

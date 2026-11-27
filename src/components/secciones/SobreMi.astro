@@ -3,6 +3,14 @@ import { t, ruta, cv, portada, type Idioma } from '../../lib/i18n';
 interface Props { lang: Idioma }
 const { lang } = Astro.props;
 const tx = t(lang);
+
+// Entrada del hero: el nombre y el lema llegan partidos en letras desde el servidor y se
+// animan solo con CSS. El texto ya está en el HTML: nada espera a un script.
+const letras = (texto: string) => [...texto];
+// el lema se parte en palabras (para que el renglón corte entre palabras) y luego en letras;
+// --i cuenta todas las letras seguidas, para escribirlas una tras otra
+let i = 0;
+const lema = tx.hero_tagline.split(' ').map((p) => [...p].map((l) => ({ l, i: i++ })));
 ---
 <!-- ===== 01 · SOBRE MÍ ===== -->
 <section class="section" id="sobre-mi">
@@ -11,16 +19,21 @@ const tx = t(lang);
   <div class="wrap">
     <div class="hero">
       <div>
-        <p class="kicker">{tx.hero_kicker}</p>
-        <h1 class="glitch">Angel<br><span class="gold">Herrera</span></h1>
-        <p class="hero-tagline"><span>{tx.hero_tagline}</span></p>
-        <p class="hero-bio">{tx.hero_bio}</p>
-        <div class="hero-actions">
+        <p class="kicker entra" style="--d:0s">{tx.hero_kicker}</p>
+        <h1 class="glitch" aria-label="Angel Herrera">
+          <span class="h-nombre" aria-hidden="true">{letras('Angel').map((l, n) => <span class="h-letra" style={`--i:${n}`}>{l}</span>)}</span><br>
+          <span class="gold h-apellido" aria-hidden="true">{letras('Herrera').map((l, n) => <span class="h-letra" style={`--i:${n}`}>{l}</span>)}</span>
+        </h1>
+        <p class="hero-tagline"><span class="solo-lector">{tx.hero_tagline}</span><span aria-hidden="true">{lema.map((p, n) => (
+          <Fragment>{n > 0 && ' '}<span class="h-palabra">{p.map((c) => <span class="h-tecla" style={`--i:${c.i}`}>{c.l}</span>)}</span></Fragment>
+        ))}<span class="h-cursor"></span></span></p>
+        <p class="hero-bio entra" style="--d:1.45s">{tx.hero_bio}</p>
+        <div class="hero-actions entra" style="--d:1.7s">
           <a class="contact-cta cta-sm" href="#sistemas">{tx.hero_cta_work}</a>
           <a class="contact-cta cta-sm cta-ghost" data-cv href={cv(lang)} target="_blank" rel="noopener">{tx.hero_cta_cv}</a>
         </div>
       </div>
-      <figure class="hero-photo rev">
+      <figure class="hero-photo">
         <img src={ruta('assets/deco/perfil.webp')} alt="Angel Herrera" width="640" height="640" fetchpriority="high" decoding="async">
       </figure>
     </div>
