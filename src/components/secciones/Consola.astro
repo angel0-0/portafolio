@@ -1,0 +1,23 @@
+---
+import { t, ruta, cv, portada, type Idioma } from '../../lib/i18n';
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+const tx = t(lang);
+---
+<!-- ===== CONSOLA SECRETA =====
+     Seguridad: 100% cliente, respuestas hardcodeadas, sin eval(),
+     sin red, input escapado vía textContent. Ver brief §6. -->
+<section id="consola" aria-label={tx.a_consola}>
+  <div class="console">
+    <div class="console-bar">angel://consola — λ shell</div>
+    <div class="console-out" id="c-out" aria-live="polite"></div>
+    <form class="console-form" id="c-form">
+      <span class="prompt" aria-hidden="true">λ</span>
+      <input id="c-in" type="text" autocomplete="off" spellcheck="false" maxlength="60" aria-label={tx.a_cmd}>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <span class="k" aria-hidden="true">月 猫 星 ·</span> © 2026 Angel Herrera
+</footer>

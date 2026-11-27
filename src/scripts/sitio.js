@@ -1,0 +1,412 @@
+/* Comportamiento de la página. Es el mismo script del index.html de antes, menos el cambio
+   de idioma: ahora cada idioma tiene su propia dirección (/ y /en/) y los textos ya vienen
+   escritos en el HTML. */
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LANG = document.documentElement.lang === 'en' ? 'en' : 'es';
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const deco = archivo => `${BASE}/assets/deco/${archivo}`;
+
+/* ============================================================
+   MENÚ HAMBURGUESA
+   ============================================================ */
+const burger = $('#burger');
+function toggleMenu(force){
+  const open = force !== undefined ? force : !document.body.classList.contains('menu-open');
+  document.body.classList.toggle('menu-open', open);
+  burger.setAttribute('aria-expanded', open);
+}
+burger.addEventListener('click', ()=>toggleMenu());
+$$('.menu a').forEach(a=>a.addEventListener('click', ()=>toggleMenu(false)));
+addEventListener('keydown', e=>{ if(e.key==='Escape'){ toggleMenu(false); closeLB(); }});
+
+/* ============================================================
+   REVELADOS AL HACER SCROLL
+   ============================================================ */
+const revObs = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('vis'); revObs.unobserve(e.target); }
+}),{threshold:.12});
+$$('.rev').forEach(el=>revObs.observe(el));
+
+/* ============================================================
+   CIELO NOCTURNO — estrellas en secciones oscuras
+   ============================================================ */
+$$('.stars').forEach(c=>{
+  for(let i=0;i<42;i++){
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top  = Math.random()*100 + '%';
+    let sz = 1 + Math.random()*1.6;
+    if(i % 13 === 0){ s.style.borderRadius = '0'; sz = 2.6 + Math.random()*1.6; } // estrellas Minecraft
+    s.style.width = s.style.height = sz + 'px';
+    s.style.animationDuration = (2 + Math.random()*3.5) + 's';
+    s.style.animationDelay = (-Math.random()*4) + 's';
+    c.appendChild(s);
+  }
+});
+
+/* luna: click → luna cuadrada de Minecraft por unos segundos */
+const moonEl = $('img.moon');
+if(moonEl){
+  let mcBusy = false;
+  const moonSwap = toPixel => new Promise(res=>{
+    moonEl.classList.add('moon-fading');
+    setTimeout(()=>{
+      moonEl.classList.toggle('moon-px', toPixel);
+      moonEl.src = toPixel ? deco('luna_pixel.png') : deco('luna.webp');
+      moonEl.classList.remove('moon-fading');
+      setTimeout(res, REDUCED ? 0 : 440);
+    }, REDUCED ? 0 : 440);
+  });
+  moonEl.addEventListener('click', async ()=>{
+    if(mcBusy) return;
+    mcBusy = true;
+    await moonSwap(true);
+    setTimeout(async ()=>{ await moonSwap(false); mcBusy = false; }, 3800);
+  });
+}
+
+/* ============================================================
+   PÉTALOS DE ROSA
+   ============================================================ */
+if(!REDUCED){
+  const layer = $('#petals');
+  for(let i=0;i<14;i++){
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.style.left = Math.random()*100 + 'vw';
+    const sc = .6 + Math.random()*.9;
+    p.style.transform = `scale(${sc})`;
+    p.style.animationDuration = (9 + Math.random()*10) + 's';
+    p.style.animationDelay = (-Math.random()*18) + 's';
+    p.style.opacity = .35 + Math.random()*.45;
+    layer.appendChild(p);
+  }
+}
+
+/* ============================================================
+   GATOS — Kami y Orión
+   ============================================================ */
+const CAT_IMG = (name, flip)=>`<img src="${deco(name + '.webp')}" width="110" alt="" loading="lazy" decoding="async" ${flip?'class="flip"':''}>`;
+const catSpots = [
+  {sec:'#sistemas', name:'orion', x:'87%', y:'4%', flip:true } // Orión vigilando
+];
+const cats = [];
+if(!REDUCED){
+  catSpots.forEach(c=>{
+    const sec = $(c.sec); if(!sec) return;
+    const el = document.createElement('div');
+    el.className = 'cat-float';
+    el.style.left = c.x; el.style.top = c.y;
+    el.innerHTML = CAT_IMG(c.name, c.flip);
+    sec.appendChild(el);
+    cats.push({el, sec});
+  });
+  let ticking = false;
+  addEventListener('scroll', ()=>{
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(()=>{
+      const vh = innerHeight;
+      cats.forEach(({el,sec})=>{
+        const r = sec.getBoundingClientRect();
+        const prog = Math.min(1, Math.max(0,(vh - r.top)/(vh + r.height)));
+        el.style.transform = `translateY(${(prog-.5)*46}px) rotate(${(prog-.5)*8}deg)`;
+      });
+      ticking = false;
+    });
+  },{passive:true});
+}
+
+/* ============================================================
+   GALERÍA — filtros + lightbox + lazy
+   ============================================================ */
+$$('.filtros button').forEach(b=>b.addEventListener('click', ()=>{
+  $$('.filtros button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const cat = b.dataset.cat;
+  $$('.g-item').forEach(it=>it.classList.toggle('hide', cat!=='todo' && it.dataset.cat!==cat));
+  masonry();
+  updateGal();
+  loadThumbs();
+}));
+
+/* masonry por filas: cada item calcula su alto con width/height del img */
+function masonry(){
+  const gal = document.getElementById('gallery');
+  if(!gal) return;
+  const rowH = parseFloat(getComputedStyle(gal).gridAutoRows) || 2;
+  const gap  = parseFloat(getComputedStyle(gal).rowGap) || 0;
+  $$('.g-item').forEach(it=>{
+    if(it.classList.contains('hide')){ it.style.gridRowEnd = ''; return; }
+    const im = it.querySelector('img');
+    const w = it.getBoundingClientRect().width;
+    if(!w) return;
+    const mb = parseFloat(getComputedStyle(it).marginBottom) || 0;
+    const h = w * im.getAttribute('height') / im.getAttribute('width');
+    it.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((h + mb + gap) / (rowH + gap)));
+  });
+}
+let mzT = null;
+function scheduleMasonry(){ clearTimeout(mzT); mzT = setTimeout(()=>{ masonry(); updateGal(); }, 60); }
+// recalcular en cada momento en que el layout puede cambiar
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ masonry(); updateGal(); }));
+addEventListener('load', scheduleMasonry);
+addEventListener('resize', scheduleMasonry);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMasonry);
+$$('.g-item img').forEach(im=>{
+  if(!im.complete) im.addEventListener('load', scheduleMasonry, {once:true});
+});
+masonry();
+
+/* carga diferida de miniaturas: el loading="lazy" nativo pedía casi todas de golpe,
+   así que solo se piden las que caben en la zona visible de la galería;
+   el resto, al abrir "ver más" o al cambiar de filtro */
+function loadThumbs(all){
+  const wrap = document.getElementById('gal-wrap');
+  const open = all || wrap.classList.contains('open');
+  const limit = wrap.getBoundingClientRect().bottom + 200;
+  $$('.g-item:not(.hide) img[data-src]').forEach(im=>{
+    if(open || im.getBoundingClientRect().top < limit){ im.src = im.dataset.src; im.removeAttribute('data-src'); }
+  });
+}
+const thumbObs = new IntersectionObserver(es=>{
+  if(es.some(e=>e.isIntersecting)){ loadThumbs(); thumbObs.disconnect(); }
+},{rootMargin:'400px 0px'});
+thumbObs.observe(document.getElementById('fotografia'));
+
+/* revelación suave de la galería */
+const gObs = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('in'); gObs.unobserve(e.target); }
+}),{threshold:.05});
+$$('.g-item').forEach(it=>{
+  gObs.observe(it);
+  const im = it.querySelector('img');
+  const ok = ()=>im.classList.add('ok');
+  if(im.complete && im.naturalWidth) ok();
+  else { im.addEventListener('load', ok); im.addEventListener('error', ok); }
+});
+
+/* ver más / ver menos de la galería (los dos textos vienen en el botón) */
+const gw = $('#gal-wrap'), gmBtn = $('#gal-more'), gmLabel = $('#gal-more-label'), gal = $('#gallery');
+const baseH = ()=> innerWidth <= 760 ? 640 : 780;
+function updateGalLabel(){ if(gmLabel && gw) gmLabel.textContent = gw.classList.contains('open') ? gmBtn.dataset.menos : gmBtn.dataset.mas; }
+function updateGal(){
+  if(!gw) return;
+  const open = gw.classList.contains('open');
+  const overflowing = gal.scrollHeight > baseH() + 2;
+  gmBtn.hidden = !open && !overflowing;
+  gw.classList.toggle('no-overflow', !open && !overflowing);
+  updateGalLabel();
+}
+gmBtn.addEventListener('click', ()=>{
+  const opening = !gw.classList.contains('open');
+  gw.classList.toggle('open', opening);
+  if(opening){
+    loadThumbs(true);
+    gw.style.maxHeight = gw.scrollHeight + 'px';
+    const end = e=>{
+      if(e.propertyName !== 'max-height') return;
+      if(gw.classList.contains('open')) gw.style.maxHeight = 'none';
+      gw.removeEventListener('transitionend', end);
+    };
+    gw.addEventListener('transitionend', end);
+  } else {
+    gw.style.maxHeight = gw.scrollHeight + 'px';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ gw.style.maxHeight = baseH() + 'px'; }));
+    gw.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'});
+  }
+  updateGal();
+});
+updateGal();
+
+const lb = $('#lightbox'), lbImg = $('#lb-img'), lbCount = $('#lb-count');
+let lbList = [], lbIdx = 0, lbReturnFocus = null;
+function visibleItems(){ return $$('.g-item:not(.hide) .g-btn'); }
+function openLB(btn){
+  lbList = visibleItems();
+  lbIdx = lbList.indexOf(btn);
+  lbReturnFocus = btn;
+  showLB();
+  lb.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#lb-close').focus();
+}
+function showLB(){
+  const b = lbList[lbIdx];
+  lbImg.src = b.dataset.full;
+  lbImg.alt = b.querySelector('img').alt;
+  lbCount.textContent = (lbIdx+1) + ' / ' + lbList.length;
+}
+function closeLB(){
+  if(lb.hidden) return;
+  lb.hidden = true;
+  document.body.style.overflow = '';
+  if(lbReturnFocus) lbReturnFocus.focus();
+}
+function stepLB(d){ lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(); }
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('.g-btn');
+  if(btn) openLB(btn);
+});
+$('#lb-close').addEventListener('click', closeLB);
+$('#lb-prev').addEventListener('click', ()=>stepLB(-1));
+$('#lb-next').addEventListener('click', ()=>stepLB(1));
+lb.addEventListener('click', e=>{ if(e.target===lb) closeLB(); });
+addEventListener('keydown', e=>{
+  if(lb.hidden) return;
+  if(e.key==='ArrowLeft') stepLB(-1);
+  if(e.key==='ArrowRight') stepLB(1);
+});
+
+/* carrusel de casos — infinito (clones a ambos lados + salto invisible) */
+const cg = $('#case-grid');
+if(cg){
+  const GAP = 18;
+  const originals = [...cg.children];
+  const N = originals.length;
+  const clones = ()=>originals.map(c=>{
+    const k = c.cloneNode(true);
+    k.classList.remove('rev','vis');
+    k.setAttribute('aria-hidden','true');
+    k.querySelectorAll('a,button').forEach(el=>el.tabIndex=-1);
+    return k;
+  });
+  clones().reverse().forEach(k=>cg.prepend(k));
+  clones().forEach(k=>cg.append(k));
+  const step  = ()=>((cg.children[0].getBoundingClientRect().width || 300) + GAP);
+  const block = ()=>step()*N;
+  requestAnimationFrame(()=>{ cg.scrollLeft = block(); });
+  let idleT = null, dragging = false;
+  const normalize = ()=>{
+    if(dragging) return;
+    const b = block(), sl = cg.scrollLeft;
+    if(sl < b)            cg.scrollLeft = sl + b;
+    else if(sl >= 2 * b)  cg.scrollLeft = sl - b;
+  };
+  const queueNorm = ()=>{ clearTimeout(idleT); idleT = setTimeout(normalize, 90); };
+  cg.addEventListener('scroll', queueNorm, {passive:true});
+  cg.addEventListener('pointerdown', ()=>{ dragging = true; }, {passive:true});
+  addEventListener('pointerup', ()=>{ dragging = false; queueNorm(); }, {passive:true});
+  $('#case-prev').addEventListener('click', ()=>cg.scrollBy({left:-step(), behavior:REDUCED?'auto':'smooth'}));
+  $('#case-next').addEventListener('click', ()=>cg.scrollBy({left: step(), behavior:REDUCED?'auto':'smooth'}));
+}
+
+/* ============================================================
+   TERMINAL "HACIA DÓNDE VOY" — tipeo al entrar en vista
+   (el texto ya viene escrito en el HTML; se reescribe al verse)
+   ============================================================ */
+let termTyped = false, termTimer = null;
+function typeTerminal(){
+  const el = $('#term-text'); if(!el) return;
+  const full = el.dataset.texto;
+  clearInterval(termTimer);
+  if(REDUCED){ el.textContent = full; return; }
+  el.textContent = '';
+  let i = 0;
+  termTimer = setInterval(()=>{
+    el.textContent = full.slice(0, ++i);
+    if(i >= full.length) clearInterval(termTimer);
+  }, 18);
+}
+const termObs = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting && !termTyped){
+    termTyped = true; typeTerminal(); termObs.disconnect();
+  }
+}),{threshold:.35});
+if($('#rumbo')) termObs.observe($('#rumbo'));
+
+/* ============================================================
+   CONSOLA SECRETA — 100% cliente, sin eval, input escapado
+   ============================================================ */
+const cOut = $('#c-out'), cIn = $('#c-in');
+function cPrint(txt, cls){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.textContent = txt;                 // ← escapado: nunca innerHTML con input
+  cOut.appendChild(d);
+  cOut.scrollTop = cOut.scrollHeight;
+}
+const CATS_ART = String.raw`  /\_/\     /\_/\
+ ( o.o )   ( -.- )
+  > ^ <     > ^ <
+  KAMI      ORION`;
+const CMD = {
+  es:{
+    help:'comandos: whoami · skills · cat gatos · sudo contratar · gg · lang en · clear\n(¿y más?)',
+    whoami:'angel ..¿?',
+    skills:'python · sql · power bi · excel avanzado · google workspace · github · desarrollo web · ia aplicada\nfotografía: retratos · eventos · productos · urbano',
+    'cat gatos': CATS_ART + '\nkami: supervisa todo desde el punto más alto.\norión: atención al cliente (te ve y corre).',
+    'sudo contratar':'[sudo] contraseña: ********\npermiso concedido ✔ redirigiendo a contacto…',
+    gg:'gg wp',
+    luna:'el ojo en el cielo. nos mira.',
+    neko:'にゃー。curios@. kami aprueba (orión sigue dormido).',
+    miau:'miau',
+    lambda:'la función identidad.',
+    hack:'iniciando hackeo… error 403: mejor velo aprendiendo en «hacia dónde voy» ↑',
+    angel:'天使 — mensajero del cielo.',
+    notfound:c=>`comando no encontrado: «${c}». escribe help.`
+  },
+  en:{
+    help:'commands: whoami · skills · cat cats · sudo hire · gg · lang es · clear\n(and more?)',
+    whoami:'angel ..¿?',
+    skills:'python · sql · power bi · advanced excel · google workspace · github · web development · applied ai\nphotography: portraits · events · products · urban',
+    'cat cats': CATS_ART + '\nkami: supervises everything from the highest point.\norion: customer service — sees you, then runs.',
+    'sudo hire':'[sudo] password: ********\npermission granted ✔ redirecting to contact…',
+    gg:'gg wp',
+    luna:'the eye in the sky. it\'s watching.',
+    neko:'にゃー。curious. kami approves (orion is still asleep).',
+    miau:'meow',
+    lambda:'the identity function.',
+    hack:'initiating hack… error 403: better learn it for real in "where i\'m headed" ↑',
+    angel:'天使 — heaven\'s messenger.',
+    notfound:c=>`command not found: "${c}". type help.`
+  }
+};
+const ALIAS = {
+  'cat cats':'cat gatos','cat gatos':'cat gatos','sudo hire':'sudo contratar','sudo contratar':'sudo contratar',
+  '月':'luna','moon':'luna','luna':'luna','猫':'neko','neko':'neko','gato':'neko','cat':'neko',
+  'miau':'miau','meow':'miau','λ':'lambda','lambda':'lambda','天使':'angel','angel':'angel',
+  'hack':'hack','hackear':'hack','help':'help','ayuda':'help','whoami':'whoami','skills':'skills','gg':'gg'
+};
+/* cambiar de idioma desde la consola lleva a la otra dirección */
+function irAIdioma(l, aviso){
+  if(l === LANG){ cPrint(aviso, 'c-sys'); return; }
+  cPrint(aviso, 'c-sys');
+  setTimeout(()=>{ location.href = l === 'en' ? `${BASE}/en/` : `${BASE}/`; }, REDUCED ? 0 : 500);
+}
+function runCmd(raw){
+  const c = raw.trim().toLowerCase();
+  if(!c) return;
+  cPrint('λ ' + raw, 'c-in');
+  if(c === 'clear' || c === 'cls'){ cOut.innerHTML=''; return; }
+  if(c === 'lang en'){ irAIdioma('en', 'language → english'); return; }
+  if(c === 'lang es'){ irAIdioma('es', 'idioma → español'); return; }
+  const key = ALIAS[c];
+  const T = CMD[LANG];
+  // 'cat gatos'/'sudo contratar' viven con clave ES en ambos idiomas:
+  const lookup = {'cat gatos': LANG==='es' ? 'cat gatos' : 'cat cats',
+                  'sudo contratar': LANG==='es' ? 'sudo contratar' : 'sudo hire'};
+  if(key){
+    const realKey = lookup[key] || key;
+    cPrint(T[realKey]);
+    if(key === 'sudo contratar'){
+      setTimeout(()=>$('#contacto').scrollIntoView({behavior: REDUCED?'auto':'smooth'}), 900);
+    }
+  } else {
+    cPrint(T.notfound(c.slice(0,40)));
+  }
+}
+$('#c-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  runCmd(cIn.value);
+  cIn.value = '';
+});
+cPrint(LANG==='es'
+  ? 'consola v1.0 — escribe help'
+  : 'console v1.0 — type help', 'c-sys');

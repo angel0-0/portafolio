@@ -1,0 +1,22 @@
+---
+import { t, ruta, cv, portada, type Idioma } from '../../lib/i18n';
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+const tx = t(lang);
+---
+<!-- ===== 05 · CONTACTO ===== -->
+<section class="section fade-top fade-bottom" id="contacto" style="--fade-from:#050705;--fade-to:var(--negro)">
+  <span class="kanji" aria-hidden="true">星</span>
+  <div class="wrap" style="position:relative">
+    <p class="kicker">{tx.contacto_kicker}</p>
+    <h2 class="s-title serif-title">{tx.contacto_title}</h2>
+    <a class="contact-cta" href="mailto:angel.herr.808@gmail.com">{tx.contacto_cta}</a>
+    <div class="contact-links">
+      <a href="https://www.instagram.com/angel.808_" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.linkedin.com/in/angelcattastrophic" target="_blank" rel="noopener" id="linkedin-link">LinkedIn</a>
+      <a href="https://github.com/angel0-0" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:angel.herr.808@gmail.com">{tx.contacto_mail}</a>
+      <a data-cv href={cv(lang)} target="_blank" rel="noopener">CV</a>
+    </div>
+  </div>
+</section>

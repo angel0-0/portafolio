@@ -1,0 +1,52 @@
+---
+import { getImage } from 'astro:assets';
+import { t, ruta, type Idioma } from '../../lib/i18n';
+import { fotos } from '../../datos/fotos';
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+const tx = t(lang);
+
+// Miniatura (lado mayor de 640 px) y foto completa, las dos en WebP. Las genera Astro
+// desde los originales de src/assets/fotos/ al compilar.
+const originales = import.meta.glob<{ default: ImageMetadata }>('../../assets/fotos/*.jpg', { eager: true });
+const galeria = await Promise.all(fotos.map(async ({ archivo, cat }) => {
+  const src = originales[`../../assets/fotos/${archivo}`].default;
+  const escala = Math.min(1, 640 / Math.max(src.width, src.height));
+  const ancho = Math.round(src.width * escala), alto = Math.round(src.height * escala);
+  const mini = await getImage({ src, width: ancho, height: alto, format: 'webp', quality: 80 });
+  const full = await getImage({ src, format: 'webp', quality: 82 });
+  return { cat, ancho, alto, mini: mini.src, full: full.src };
+}));
+---
+<!-- ===== 02 · FOTOGRAFÍA ===== -->
+<section class="section fade-top" id="fotografia" style="--fade-from:var(--negro)">
+  <div class="stars" aria-hidden="true"></div>
+  <img class="moon" src={ruta('assets/deco/luna.webp')} alt="" aria-hidden="true" loading="lazy" decoding="async" width="320" height="320">
+  <span class="kanji" aria-hidden="true">月</span>
+  <div class="wrap" style="position:relative">
+    <div class="foto-head">
+      <p class="kicker">{tx.foto_kicker}</p>
+      <h2 class="s-title serif-title">{tx.foto_title}</h2>
+      <p>{tx.foto_copy}</p>
+    </div>
+    <div class="filtros" role="group" aria-label={tx.a_filtros}>
+      <button class="active" data-cat="todo">{tx.f_todo}</button>
+      <button data-cat="retratos">{tx.f_retratos}</button>
+      <button data-cat="urbano">{tx.f_urbano}</button>
+      <button data-cat="ediciones">{tx.f_ediciones}</button>
+      <button data-cat="gatos">{tx.f_gatos}</button>
+    </div>
+    <div class="gal-wrap" id="gal-wrap">
+    <div class="gallery" id="gallery">
+      {galeria.map((f) => (
+        <figure class="g-item" data-cat={f.cat}>
+          <button class="g-btn" data-full={f.full} aria-label={tx.a_ampliar}>
+            <img data-src={f.mini} decoding="async" width={f.ancho} height={f.alto} alt={tx[`alt_${f.cat}`]}>
+          </button>
+        </figure>
+      ))}
+    </div>
+    </div>
+    <button class="gal-more" id="gal-more" type="button" data-mas={tx.gal_more} data-menos={tx.gal_less}><span id="gal-more-label">{tx.gal_more}</span></button>
+  </div>
+</section>

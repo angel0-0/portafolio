@@ -1,0 +1,29 @@
+---
+import { t, ruta, cv, portada, type Idioma } from '../../lib/i18n';
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+const tx = t(lang);
+---
+<!-- capa de pétalos (la llena JS; oculta con prefers-reduced-motion) -->
+<div class="petals" aria-hidden="true" id="petals"></div>
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<header class="topbar">
+  <a class="brand" href="#sobre-mi">Angel <em>Herrera</em></a>
+  <div class="topbar-right">
+    <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+      <!-- cada idioma tiene su propia dirección -->
+      <a href={portada('es')} hreflang="es" lang="es" class:list={{ active: lang === 'es' }} aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
+      <a href={portada('en')} hreflang="en" lang="en" class:list={{ active: lang === 'en' }} aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
+    </div>
+    <button class="burger" id="burger" aria-label={tx.a_menu} aria-expanded="false" aria-controls="menu"><span></span></button>
+  </div>
+</header>
+
+<nav class="menu" id="menu" aria-label={tx.a_nav}>
+  <a href="#sobre-mi"><small>01</small><span>{tx.nav_sobre}</span></a>
+  <a href="#fotografia"><small>02</small><span>{tx.nav_foto}</span></a>
+  <a href="#sistemas"><small>03</small><span>{tx.nav_sis}</span></a>
+  <a href="#rumbo"><small>04</small><span>{tx.nav_rumbo}</span></a>
+  <a href="#contacto"><small>05</small><span>{tx.nav_contacto}</span></a>
+</nav>

@@ -1,0 +1,52 @@
+---
+import '../estilos/global.css';
+import { t, ruta, portada, type Idioma } from '../lib/i18n';
+
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+const tx = t(lang);
+const SITIO = 'https://angel0-0.github.io';
+const url = SITIO + portada(lang);
+const urlEs = SITIO + portada('es');
+const urlEn = SITIO + portada('en');
+const og = SITIO + ruta('assets/og.jpg');
+---
+<!DOCTYPE html>
+<html lang={lang}>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{tx.page_title}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath%7Bstroke:%23111%7D@media(prefers-color-scheme:dark)%7Bpath%7Bstroke:%23fff%7D%7D%3C/style%3E%3Cpath d='M16 3l3.6 8L28.5 11.8l-6.5 5.8 1.8 8.9L16 22.4 8.2 26.5l1.8-8.9-6.5-5.8 8.9-0.8z' fill='none' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content={tx.meta_desc}>
+<link rel="canonical" href={url}>
+<!-- cada idioma tiene su dirección; Google las enlaza entre sí -->
+<link rel="alternate" hreflang="es" href={urlEs}>
+<link rel="alternate" hreflang="en" href={urlEn}>
+<link rel="alternate" hreflang="x-default" href={urlEs}>
+<meta name="theme-color" content="#0B0A0B">
+<!-- vista previa al compartir el enlace (WhatsApp, LinkedIn, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Angel Herrera">
+<meta property="og:title" content={tx.page_title}>
+<meta property="og:description" content={tx.og_desc}>
+<meta property="og:url" content={url}>
+<meta property="og:image" content={og}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_MX'}>
+<meta property="og:locale:alternate" content={lang === 'en' ? 'es_MX' : 'en_US'}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={tx.page_title}>
+<meta name="twitter:description" content={tx.og_desc}>
+<meta name="twitter:image" content={og}>
+<link rel="preload" as="image" href={ruta('assets/deco/perfil.webp')} fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<slot />
+<script src="../scripts/sitio.js"></script>
+</body>
+</html>

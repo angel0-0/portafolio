@@ -1,0 +1,16 @@
+{
+  "name": "portafolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node herramientas/presupuesto.mjs",
+    "preview": "astro preview",
+    "presupuesto": "node herramientas/presupuesto.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "astro": "^7.4.5",
+    "sharp": "^0.34.5"
+  }
+}

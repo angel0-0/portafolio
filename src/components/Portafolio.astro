@@ -1,0 +1,30 @@
+---
+// La página completa. index.astro (español) y en/index.astro (inglés) la usan igual.
+import Base from '../layouts/Base.astro';
+import Encabezado from './secciones/Encabezado.astro';
+import SobreMi from './secciones/SobreMi.astro';
+import Fotografia from './secciones/Fotografia.astro';
+import Sistemas from './secciones/Sistemas.astro';
+import Rumbo from './secciones/Rumbo.astro';
+import Contacto from './secciones/Contacto.astro';
+import Consola from './secciones/Consola.astro';
+import Lightbox from './secciones/Lightbox.astro';
+import type { Idioma } from '../lib/i18n';
+
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+<Encabezado lang={lang} />
+
+<main>
+<SobreMi lang={lang} />
+<Fotografia lang={lang} />
+<Sistemas lang={lang} />
+<Rumbo lang={lang} />
+<Contacto lang={lang} />
+</main>
+
+<Consola lang={lang} />
+<Lightbox lang={lang} />
+</Base>

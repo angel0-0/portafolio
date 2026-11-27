@@ -1,0 +1,61 @@
+---
+import { t, type Idioma } from '../../lib/i18n';
+import { proyectos } from '../../datos/proyectos';
+interface Props { lang: Idioma }
+const { lang } = Astro.props;
+const tx = t(lang);
+---
+<!-- ===== 03 · SISTEMAS ===== -->
+<section class="section fade-top" id="sistemas" style="--fade-from:var(--negro)">
+  <div class="stars" aria-hidden="true"></div>
+  <span class="kanji" aria-hidden="true">光</span>
+  <div class="wrap" style="position:relative">
+    <p class="kicker">{tx.sis_kicker}</p>
+    <h2 class="s-title tech-title">{tx.sis_title}</h2>
+    <p style="max-width:60ch">{tx.sis_copy}</p>
+
+    <div class="case-nav">
+      <button class="case-btn" id="case-prev" aria-label={tx.a_prev}>‹</button>
+      <button class="case-btn" id="case-next" aria-label={tx.a_next}>›</button>
+    </div>
+    <div class="case-grid" id="case-grid">
+      <!-- Las tarjetas salen de src/datos/proyectos.ts, en ese orden. -->
+      {proyectos.map((p) => (
+        <article class="case rev">
+          <span class="num">{p.num}</span>
+          <h3>{p.titulo[lang]}</h3>
+          <dl>
+            {p.apartados.map((a) => (
+              <Fragment>
+                <dt>{tx[a.etiqueta as keyof typeof tx]}</dt>
+                {a.html ? <dd set:html={a.texto[lang]} /> : <dd>{a.texto[lang]}</dd>}
+              </Fragment>
+            ))}
+            <dt>{tx.lbl_resultado}</dt>
+            <dd><span class="metric"><span>{p.cifra[lang]}</span> <small>{p.detalle[lang]}</small></span></dd>
+          </dl>
+          {p.enlace && (
+            <a class="case-link" href={p.enlace.url} target="_blank" rel="noopener" aria-label={p.enlace.aria[lang]}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 4h10M4 4v10M4 4l10.5 10.5"/></svg></a>
+          )}
+        </article>
+      ))}
+    </div>
+
+    <div class="tools rev" aria-label={tx.a_tools}>
+      <span>Python</span><span>SQL</span><span>Power BI</span><span>Excel++</span><span>Google Workspace</span><span>GitHub</span><span>HTML · CSS · JS</span><span>Astro</span><span>Cloudflare</span><span>{tx.tool_ia}</span>
+    </div>
+
+    <div class="servicios">
+      <p class="kicker rev">{tx.serv_kicker}</p>
+      <h3 class="serv-title rev">{tx.serv_title}</h3>
+      <div class="serv-grid">
+        <div class="serv rev"><span class="n">SRV_01</span><h4>{tx.s1_t}</h4><p>{tx.s1_p}</p></div>
+        <div class="serv rev"><span class="n">SRV_02</span><h4>{tx.s2_t}</h4><p>{tx.s2_p}</p></div>
+        <div class="serv rev"><span class="n">SRV_03</span><h4>{tx.s3_t}</h4><p>{tx.s3_p}</p></div>
+        <div class="serv rev"><span class="n">SRV_04</span><h4>{tx.s4_t}</h4><p>{tx.s4_p}</p></div>
+        <div class="serv rev"><span class="n">SRV_05</span><h4>{tx.s5_t}</h4><p>{tx.s5_p}</p></div>
+      </div>
+      <a class="contact-cta serv-cta rev" href="#contacto">{tx.serv_cta}</a>
+    </div>
+  </div>
+</section>
