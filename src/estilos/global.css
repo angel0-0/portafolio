@@ -154,9 +154,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* Tres capas de profundidad (lejos, medio, cerca). Cada pétalo es una pila de cajas y
    cada caja mueve una sola cosa, todo con transform u opacity:
    .petalos-capa   → el viento: la capa entera se mece despacio de un lado a otro
-   .petalos-rafaga → la ráfaga al hacer scroll (la mueve el JS y vuelve sola)
-   .petal          → la caída
-   .petalo-vaiven  → el vaivén de izquierda a derecha
+   .petal          → la caída (al hacer scroll el JS cambia su velocidad: suben o caen más rápido)
+   .petalo-vaiven  → el vaivén de izquierda a derecha, y la estela con la velocidad
    .petalo-esquiva → se aparta del cursor (lo mueve el JS)
    .petalo-hoja    → el giro en 3D, el tamaño y el brillo */
 .petalos-capa{position:absolute;inset:0 -8vw;animation:viento var(--viento-dur) ease-in-out infinite alternate}
@@ -167,7 +166,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .petalos-capa[data-capa="lejos"]{--viento:2vw;--viento-dur:17s}
 .petalos-capa[data-capa="medio"]{--viento:4vw;--viento-dur:13s}
 .petalos-capa[data-capa="cerca"]{--viento:7vw;--viento-dur:9s}
-.petalos-rafaga{position:absolute;inset:0;transition:transform 1.6s cubic-bezier(.16,.8,.24,1)}
 .petal{
   position:absolute;top:-40px;left:var(--x);
   animation:fall var(--dur) linear var(--delay) infinite;
@@ -176,7 +174,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   from{transform:translateY(-6vh)}
   to{transform:translateY(112vh)}
 }
-.petalo-vaiven{animation:vaiven var(--vaiven-dur) ease-in-out var(--delay) infinite}
+/* las cajas del pétalo son <span>: sin display:block el navegador ignora sus transformaciones */
+.petalo-vaiven,.petalo-esquiva{display:block}
+.petalo-vaiven{
+  animation:vaiven var(--vaiven-dur) ease-in-out var(--delay) infinite;
+  /* estela: con el scroll rápido el pétalo se estira a lo largo y se desenfoca.
+     --estira y --desenfoque los pone el JS en cada capa, solo mientras hay velocidad */
+  scale:1 var(--estira,1);
+  transition:scale .18s ease-out,filter .18s ease-out;
+}
+.petals.veloz .petalo-vaiven{filter:blur(var(--desenfoque,0px))}
 @keyframes vaiven{
   0%,100%{transform:translateX(calc(var(--vaiven) * -1))}
   50%{transform:translateX(var(--vaiven))}
