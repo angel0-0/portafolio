@@ -12,10 +12,11 @@
 const CAPAS = {
   // arrastre: qué tanto se mueven con el scroll (1 = como si estuvieran pegados a la página).
   // Los de cerca se arrastran más que la página y los de lejos casi nada: eso da la profundidad.
-  //        cuántos (pc/cel)  tamaño        opacidad      caída (s)   vaivén (px)  arrastre
-  lejos: { n: [14, 9], escala: [.35, .5], op: [.18, .3], dur: [26, 36], vaiven: [8, 14], arrastre: .25 },
-  medio: { n: [10, 6], escala: [.8, 1.1], op: [.45, .7], dur: [15, 20], vaiven: [18, 30], arrastre: .6 },
-  cerca: { n: [6, 3], escala: [1.6, 2.2], op: [.5, .75], dur: [9, 13], vaiven: [30, 46], arrastre: 1.1 },
+  // estela: copia desenfocada con la velocidad; en los de lejos ni se notaría, así que no llevan.
+  //        cuántos (pc/cel)  tamaño        opacidad      caída (s)   vaivén (px)  arrastre     estela
+  lejos: { n: [14, 9], escala: [.35, .5], op: [.18, .3], dur: [26, 36], vaiven: [8, 14], arrastre: .25, estela: false },
+  medio: { n: [10, 6], escala: [.8, 1.1], op: [.45, .7], dur: [15, 20], vaiven: [18, 30], arrastre: .6, estela: true },
+  cerca: { n: [6, 3], escala: [1.6, 2.2], op: [.5, .75], dur: [9, 13], vaiven: [30, 46], arrastre: 1.1, estela: true },
 };
 const azar = ([a, b]) => a + Math.random() * (b - a);
 const HOJA = '<span class="petalo-hoja"></span>';
@@ -30,7 +31,8 @@ export function iniciarPetalos(contenedor) {
     const capa = document.createElement('div');
     capa.className = 'petalos-capa';
     capa.dataset.capa = nombre;
-    capas.push({ el: capa, arrastre: c.arrastre, estira: 1 });
+    const vaivenes = [];
+    capas.push({ vaivenes, arrastre: c.arrastre, estira: 1 });
 
     for (let i = 0; i < c.n[cel ? 1 : 0]; i++) {
       const p = document.createElement('span');
@@ -50,8 +52,10 @@ export function iniciarPetalos(contenedor) {
         `--ex:${Math.cos(ang).toFixed(2)}`,
         `--ey:${Math.sin(ang).toFixed(2)}`,
       ].join(';');
-      p.innerHTML = `<span class="petalo-arrastre"><span class="petalo-vaiven"><span class="petalo-esquiva">${HOJA}<span class="petalo-estela">${HOJA}</span></span></span></span>`;
+      const estela = c.estela ? `<span class="petalo-estela">${HOJA}</span>` : '';
+      p.innerHTML = `<span class="petalo-arrastre"><span class="petalo-vaiven"><span class="petalo-esquiva">${HOJA}${estela}</span></span></span>`;
       capa.append(p);
+      vaivenes.push(p.querySelector('.petalo-vaiven'));
       petalos.push({ el: p.firstElementChild, arrastre: c.arrastre, y: 0 });
     }
     contenedor.append(capa);
@@ -87,9 +91,14 @@ export function iniciarPetalos(contenedor) {
     const rapidez = Math.min(1, Math.abs(velocidad) / 2.5);   // 2.5 px/ms ya es estela completa
     for (const c of capas) {
       const e = Math.round((1 + rapidez * 1.8 * c.arrastre) * 10) / 10;
-      if (e !== c.estira) { c.estira = e; c.el.style.setProperty('--estira', e); }
+      if (e !== c.estira) {
+        c.estira = e;
+        const s = e === 1 ? '' : `1 ${e}`;
+        for (const v of c.vaivenes) v.style.scale = s;
+      }
     }
-    const ahora = rapidez > .25;
+    // con margen entre prender y apagar, para que no parpadee cerca del límite
+    const ahora = veloz ? rapidez > .12 : rapidez > .3;
     if (ahora !== veloz) { veloz = ahora; contenedor.classList.toggle('veloz', veloz); }
 
     if (velocidad !== 0 || objetivo !== 0) requestAnimationFrame(cuadro);

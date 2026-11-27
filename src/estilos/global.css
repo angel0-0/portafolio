@@ -180,8 +180,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .petalo-arrastre,.petalo-vaiven,.petalo-esquiva,.petalo-estela{display:block}
 .petalo-vaiven{
   animation:vaiven var(--vaiven-dur) ease-in-out var(--delay) infinite;
-  /* con el scroll rápido se estira a lo largo; --estira lo pone el JS en cada capa */
-  scale:1 var(--estira,1);
+  /* con el scroll rápido se estira a lo largo: el JS le pone «scale» a cada pétalo
+     (no una variable en la capa, que obligaría a recalcular todos sus elementos) */
   transition:scale .18s ease-out;
 }
 @keyframes vaiven{
@@ -210,11 +210,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   opacity:0;animation:brillo var(--giro-dur) linear var(--delay) infinite;
 }
 @keyframes brillo{0%,45%,100%{opacity:0}22%{opacity:.75}72%{opacity:.3}}
-/* estela: el desenfoque es fijo (se dibuja una vez); con velocidad solo cambia la
-   transparencia, que no obliga a redibujar */
-.petalo-estela{position:absolute;inset:0;filter:blur(2.5px);opacity:0;transition:opacity .2s ease-out}
+/* estela (solo en las capas de medio y cerca): el desenfoque es fijo y se dibuja una vez;
+   con velocidad solo cambia la transparencia. En reposo está oculta y no se dibuja. */
+.petalo-estela{
+  position:absolute;inset:0;filter:blur(2.5px);opacity:0;visibility:hidden;
+  transition:opacity .2s ease-out,visibility 0s linear .2s;
+}
 .petalo-estela .petalo-hoja{opacity:calc(var(--op) * 1.3)}
-.petals.veloz .petalo-estela{opacity:1}
+.petalo-estela .petalo-hoja::after{content:none}
+.petals.veloz .petalo-estela{opacity:1;visibility:visible;transition:opacity .2s ease-out,visibility 0s}
 .petals.veloz .petalo-esquiva > .petalo-hoja{opacity:calc(var(--op) * .25)}
 /* el resplandor va en la caja de afuera: en la hoja lo cortaría la silueta */
 .petalos-capa[data-capa="medio"] .petalo-esquiva{filter:drop-shadow(0 0 4px rgba(255,45,107,.35))}
