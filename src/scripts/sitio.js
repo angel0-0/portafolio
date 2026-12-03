@@ -3,6 +3,7 @@
    escritos en el HTML. */
 
 import { iniciarPetalos } from './petalos.js';
+import { escribirLema } from './lema.js';
 
 /* ============================================================
    UTILIDADES
@@ -13,6 +14,9 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LANG = document.documentElement.lang === 'en' ? 'en' : 'es';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const deco = archivo => `${BASE}/assets/deco/${archivo}`;
+
+/* el lema del hero se escribe en vivo (src/scripts/lema.js) */
+escribirLema();
 
 /* ============================================================
    MENÚ HAMBURGUESA

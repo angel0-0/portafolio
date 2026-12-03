@@ -351,10 +351,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   animation:h-brillo 1.3s ease-in-out 1.35s both;
 }
 @keyframes h-brillo{to{background-position:-60% 0}}
-/* el lema se escribe solo, con su cursor */
-.h-palabra{white-space:nowrap}
-.h-tecla{animation:h-tecla .01s linear calc(1.05s + var(--i) * 32ms) both}
-@keyframes h-tecla{from{opacity:0}}
+/* el lema se escribe en vivo (src/scripts/lema.js) y el cursor va detrás de la última letra.
+   Con JS el texto espera escondido a que empiece a escribirse (si el script no llegara, a los
+   4 s se ve completo); sin JS se ve desde el principio. */
+.js .hero-tagline:not(.escribiendo):not(.escrito) .h-escribe{animation:h-aparece 0s 4s both}
+@keyframes h-aparece{from{visibility:hidden}to{visibility:visible}}
+.hero-tagline.escribiendo .h-cursor{opacity:1;animation:none}
+.hero-tagline.escrito .h-cursor{animation:h-cursor 2.6s steps(1) .2s both}
 .h-cursor{
   display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.12em;
   background:#d98ca0;opacity:0;
