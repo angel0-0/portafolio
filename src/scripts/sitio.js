@@ -350,7 +350,10 @@ function typeTerminal(){
   let i = 0;
   termTimer = setInterval(()=>{
     el.textContent = full.slice(0, ++i);
-    if(i >= full.length) clearInterval(termTimer);
+    if(i >= full.length){
+      clearInterval(termTimer);
+      document.dispatchEvent(new CustomEvent('terminal-listo'));   // la barra de experiencia espera esto
+    }
   }, 18);
 }
 const termObs = new IntersectionObserver(es=>es.forEach(e=>{
@@ -359,6 +362,16 @@ const termObs = new IntersectionObserver(es=>es.forEach(e=>{
   }
 }),{threshold:.35});
 if($('#rumbo')) termObs.observe($('#rumbo'));
+
+/* barra de experiencia (src/scripts/xp.js): se descarga solo al acercarse a la sección */
+if($('.xp')){
+  const xpObs = new IntersectionObserver(es=>{
+    if(es.some(e=>e.isIntersecting)){ xpObs.disconnect(); import('./xp.js').then(m=>m.iniciarXP()); }
+  },{rootMargin:'700px 0px'});
+  xpObs.observe($('.xp'));
+  // si el módulo no llegara, la barra se destapa igual en su estado final
+  setTimeout(()=>$('.xp').classList.add('xp-listo'), 8000);
+}
 
 /* ============================================================
    CONSOLA SECRETA — 100% cliente, sin eval, input escapado
