@@ -38,7 +38,7 @@ const lema = tx.hero_tagline.split(' ').map((p) => [...p].map((l) => ({ l, i: i+
       </figure>
     </div>
 
-    <div class="rose-divider" aria-hidden="true"><span class="ico-div"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18v4" /><path d="M2 14.499a5.5 5.5 0 0 0 9.591 3.675.6.6 0 0 1 .818.001A5.5 5.5 0 0 0 22 14.5c0-2.29-1.5-4-3-5.5l-5.492-5.312a2 2 0 0 0-3-.02L5 8.999c-1.5 1.5-3 3.2-3 5.5" /></svg></span><img class="cat-walk" src={ruta('assets/deco/kami.webp')} alt="" width="260" height="312" loading="lazy" decoding="async"><img class="cat-walk cat-sentada" src={ruta('assets/deco/kami-sentada.webp')} alt="" width="222" height="300" loading="lazy" decoding="async"></div>
+    <div class="rose-divider" aria-hidden="true"><span class="ico-div"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18v4" /><path d="M2 14.499a5.5 5.5 0 0 0 9.591 3.675.6.6 0 0 1 .818.001A5.5 5.5 0 0 0 22 14.5c0-2.29-1.5-4-3-5.5l-5.492-5.312a2 2 0 0 0-3-.02L5 8.999c-1.5 1.5-3 3.2-3 5.5" /></svg></span><span class="cat-walk kami-camina"><img src={ruta('assets/deco/kami-camina.webp')} alt="" width="1434" height="150" loading="lazy" decoding="async"></span><img class="cat-walk cat-sentada" src={ruta('assets/deco/kami-sentada.webp')} alt="" width="222" height="300" loading="lazy" decoding="async"></div>
 
     <p class="kicker rev">{tx.about_cards_kicker}</p>
     <!-- fichas revueltas sobre una mesa: con JS se apilan y se pasan con clic, arrastre o

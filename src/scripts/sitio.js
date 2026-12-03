@@ -120,14 +120,16 @@ if($('#fichas')) import('./fichas.js').then(m=>m.iniciarFichas());
 
 /* ============================================================
    KAMI CAMINA SOBRE LA LÍNEA DEL HERO
-   Conforme bajas, avanza por la línea hasta su lugar (a la derecha), con el balanceo de
-   cada paso; si subes, se voltea y regresa. Solo se calcula mientras hay scroll. Usa las
-   propiedades translate, rotate y scale sueltas, para no pisar el agrandado del :hover.
+   Conforme bajas, avanza por la línea hasta su lugar (a la derecha) con su secuencia de 6
+   cuadros de caminar, que avanza con la distancia recorrida; si subes, se voltea y regresa.
+   Al llegar, se sienta. Solo se calcula mientras hay scroll. Usa translate y scale sueltas,
+   para no pisar el agrandado del :hover.
    ============================================================ */
 const kami = $('.cat-walk');
 if(kami && !REDUCED){
   const linea = kami.parentElement;
-  let ultimoX = null, mirando = 1, pendienteK = false;
+  const tiraK = kami.querySelector('img');
+  let ultimoX = null, mirando = 1, pendienteK = false, cuadroK = -1;
   const caminar = ()=>{
     pendienteK = false;
     const r = linea.getBoundingClientRect(), vh = innerHeight;
@@ -137,9 +139,10 @@ if(kami && !REDUCED){
     const x = -(1 - p) * recorrido;
     if(ultimoX !== null && Math.abs(x - ultimoX) > .5) mirando = x > ultimoX ? 1 : -1;
     ultimoX = x;
-    const paso = Math.sin(p * Math.PI * 14);           // siete pasos en todo el recorrido
-    kami.style.translate = `${x.toFixed(1)}px ${(-Math.abs(paso) * 5).toFixed(1)}px`;
-    kami.style.rotate = `${(paso * 2.5).toFixed(2)}deg`;
+    // el cuadro de la secuencia sigue a la distancia: 5 vueltas de 6 cuadros en el recorrido
+    const c = Math.floor(p * 30) % 6;
+    if(c !== cuadroK && tiraK){ cuadroK = c; tiraK.style.transform = `translateX(${(-c * 100 / 6).toFixed(3)}%)`; }
+    kami.style.translate = `${x.toFixed(1)}px 0`;
     kami.style.scale = mirando === 1 ? '' : '-1 1';
     linea.classList.toggle('llego', p >= .999);         // llegó a su lugar: se sienta
   };

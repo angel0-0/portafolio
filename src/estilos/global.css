@@ -73,7 +73,14 @@ button{font-family:inherit;cursor:pointer}
   filter:blur(5px);
   transition:-webkit-mask-position 2.2s cubic-bezier(.55,0,.25,1) .15s,mask-position 2.2s cubic-bezier(.55,0,.25,1) .15s,filter 1.8s ease .5s;
 }
-.js .kanji.revela.vis{-webkit-mask-position:0 0;mask-position:0 0;filter:none}
+.js .kanji.revela.vis{-webkit-mask-position:0 0;mask-position:0 0;filter:none;animation:tinta 3.6s ease-out .15s both}
+/* mientras se dibuja, la tinta se ve marcada (y un poco más clara); luego se asienta en su
+   tono tenue de siempre. Sin esto, con 7 % de opacidad el trazo casi no se notaba. */
+@keyframes tinta{
+  0%{opacity:.42}
+  55%{opacity:.42}
+  100%{opacity:.07}
+}
 
 /* neón: la etiqueta se enciende como un letrero, parpadea un par de veces y se queda con
    un brillo suave. Solo una vez, al llegar. */
@@ -391,11 +398,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .rose-divider.llego .cat-walk:not(.cat-sentada){opacity:0;pointer-events:none}
 .rose-divider.llego .cat-sentada{opacity:1;pointer-events:auto}
 .cat-walk{transition:opacity .45s ease,transform .3s ease,filter .3s ease}
+.kami-camina{display:block;width:124px;height:78px;overflow:hidden}
+.kami-camina img{display:block;width:600%;max-width:none;height:100%}
 /* Kami viendo la luna (Fotografía) y dormida sobre la consola */
-.kami-luna{position:absolute;top:196px;right:calc(7% + 40px);width:64px;height:auto;z-index:4;opacity:.92;
-  filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
-.kami-dormida{position:absolute;top:22px;right:max(26px,calc(50% - 330px));width:104px;height:auto;z-index:2;
-  filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.kami-luna{position:absolute;top:236px;right:calc(7% + 46px);width:48px;height:auto;z-index:4}
+.kami-dormida{position:absolute;top:22px;right:max(26px,calc(50% - 330px));width:104px;height:auto;z-index:2}
+/* todas las Kami con el mismo brillo de la primera: sombra vino quieta y brillo dorado al pasar */
+.kami-luna,.kami-dormida{
+  filter:drop-shadow(0 6px 10px rgba(94,22,34,.3));
+  transition:transform .3s ease,filter .3s ease;transform-origin:bottom center;
+}
+.kami-luna:hover,.kami-dormida:hover{
+  transform:scale(1.1);
+  filter:brightness(1.1) drop-shadow(0 0 12px rgba(201,162,39,.55)) drop-shadow(0 6px 10px rgba(94,22,34,.3));
+}
 .cat-walk:hover{
   transform:scale(1.1);
   filter:brightness(1.1) drop-shadow(0 0 12px rgba(201,162,39,.55)) drop-shadow(0 6px 10px rgba(94,22,34,.3));
@@ -747,6 +763,7 @@ footer .k{color:rgba(201,162,39,.5)}
   .js .tira{height:430px}
   .cat-float img{width:78px}
   .cat-walk{width:84px;right:4%}
+  .kami-camina{width:94px;height:59px}
   .kami-luna{display:none}
   .kami-dormida{width:84px;top:30px}
   /* gustos en 2 columnas: la sección medía ~3 pantallas en una sola */
