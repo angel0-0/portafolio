@@ -116,6 +116,35 @@ if(!REDUCED){
 }
 
 /* ============================================================
+   KAMI CAMINA SOBRE LA LÍNEA DEL HERO
+   Conforme bajas, avanza por la línea hasta su lugar (a la derecha), con el balanceo de
+   cada paso; si subes, se voltea y regresa. Solo se calcula mientras hay scroll. Usa las
+   propiedades translate, rotate y scale sueltas, para no pisar el agrandado del :hover.
+   ============================================================ */
+const kami = $('.cat-walk');
+if(kami && !REDUCED){
+  const linea = kami.parentElement;
+  let ultimoX = null, mirando = 1, pendienteK = false;
+  const caminar = ()=>{
+    pendienteK = false;
+    const r = linea.getBoundingClientRect(), vh = innerHeight;
+    // 0 cuando la línea asoma por abajo de la pantalla, 1 cuando llega al 35 % de arriba
+    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .65)));
+    const recorrido = r.width * .6;
+    const x = -(1 - p) * recorrido;
+    if(ultimoX !== null && Math.abs(x - ultimoX) > .5) mirando = x > ultimoX ? 1 : -1;
+    ultimoX = x;
+    const paso = Math.sin(p * Math.PI * 14);           // siete pasos en todo el recorrido
+    kami.style.translate = `${x.toFixed(1)}px ${(-Math.abs(paso) * 5).toFixed(1)}px`;
+    kami.style.rotate = `${(paso * 2.5).toFixed(2)}deg`;
+    kami.style.scale = mirando === 1 ? '' : '-1 1';
+  };
+  caminar();
+  addEventListener('scroll', ()=>{ if(!pendienteK){ pendienteK = true; requestAnimationFrame(caminar); } }, {passive:true});
+  addEventListener('resize', caminar, {passive:true});
+}
+
+/* ============================================================
    GALERÍA — filtros + lightbox + lazy
    ============================================================ */
 $$('.filtros button').forEach(b=>b.addEventListener('click', ()=>{
