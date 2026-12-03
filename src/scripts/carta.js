@@ -4,7 +4,8 @@
    medida hasta el final:
    1. se levanta de su lugar,
    2. da una vuelta completa hacia la derecha (se ve el dorso con 光 y regresa el frente),
-   3. ya de frente, se ensancha un poco para que la información se lea mejor.
+   3. ya de frente, se va al centro de la pantalla y se ensancha para que la información se
+      lea mejor.
    Al cerrar (✕, Esc o tocando fuera) regresa a su lugar y baja.
    La usa el carrusel (carrusel.js): abre(tarjeta, desde), donde «desde» es lo que se tocó
    (si no se da, la misma tarjeta).
@@ -22,16 +23,14 @@ export function prepararCarta() {
   let origen = null, inicio = null, cierre = null, vuelta = 0;
   const detiene = () => carta.getAnimations().forEach((a) => a.cancel());
 
-  // a dónde se ensancha: un poco más ancha que la tarjeta, con la altura que pida su
-  // contenido, centrada sobre donde estaba y sin salirse de la pantalla
+  // a dónde se abre: centrada en la pantalla, más ancha que la tarjeta y con la altura que
+  // pida su contenido (hasta el 86 % de la pantalla; si no cabe, se desplaza por dentro)
   function destino(r) {
     const m = 16, libre = innerWidth - 2 * m;
-    const w = Math.min(libre, 560, Math.max(r.width * 1.4, Math.min(440, libre)));
+    const w = Math.min(libre, 640, Math.max(r.width * 1.75, Math.min(540, libre)));
     Object.assign(carta.style, { width: w + 'px', height: 'auto' });
     const h = Math.min(carta.offsetHeight, innerHeight * .86);
-    const left = Math.min(Math.max(m, r.left + r.width / 2 - w / 2), innerWidth - m - w);
-    const top = Math.min(Math.max(m, r.top + r.height / 2 - h / 2), innerHeight - m - h);
-    return { left, top, width: w, height: h };
+    return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h };
   }
 
   async function abre(c, de = c) {
@@ -67,7 +66,7 @@ export function prepararCarta() {
         { transform: `perspective(1100px) ${LEVANTA} rotateY(360deg)` },
       ], { duration: 780, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' }).finished;
       if (n !== vuelta) return;
-      // 3. de frente: se ensancha un poco y se asienta
+      // 3. de frente: se va al centro, se ensancha y se asienta
       await carta.animate([
         { ...caja(inicio), transform: `perspective(1100px) ${LEVANTA}` },
         { ...caja(fin), transform: `perspective(1100px) ${QUIETA}` },

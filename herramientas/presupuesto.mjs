@@ -16,10 +16,11 @@ const PRESUPUESTO = {
   'JS de la portada (gzip)': 8 * 1024,
   // Lleva el CSS dentro, como el index.html de antes.
   'HTML de la portada (gzip)': 22 * 1024,
-  // Las 47 miniaturas de la galería sumadas: es lo que baja quien abre «ver más».
+  // Las miniaturas de la galería sumadas (las versiones chicas para la galería). Subido de
+  // 1000 a 1300 KB el 3 dic 2026, con las fotos nuevas, para dejar lugar a las que vienen.
   // Al abrir la página solo se piden las que caben en la zona visible.
   // Con los JPG de antes eran 1442 KB; en WebP, 841 KB.
-  'Miniaturas (todas)': 1000 * 1024,
+  'Miniaturas (todas)': 1300 * 1024,
   // Una sola variante no debería pasar de esto. Si pasa, es que entró un original sin
   // encoger o un formato equivocado.
   // Hoy la más pesada es una foto completa del visor (pbocho, 280 KB; el JPG era de 359 KB).
