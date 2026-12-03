@@ -1,25 +1,13 @@
 ---
-import { getImage } from 'astro:assets';
 import { t, ruta, type Idioma } from '../../lib/i18n';
-import { fotos } from '../../datos/fotos';
+import { fotosGaleria } from '../../lib/galeria';
+import Titulo from '../Titulo.astro';
 interface Props { lang: Idioma }
 const { lang } = Astro.props;
 const tx = t(lang);
-
-// Miniatura (lado mayor de 640 px) y foto completa, las dos en WebP. Las genera Astro
-// desde los originales de src/assets/fotos/ al compilar.
-const originales = import.meta.glob<{ default: ImageMetadata }>('../../assets/fotos/*.jpg', { eager: true });
-const galeria = await Promise.all(fotos.map(async ({ archivo, cat }) => {
-  const src = originales[`../../assets/fotos/${archivo}`].default;
-  const escala = Math.min(1, 640 / Math.max(src.width, src.height));
-  const ancho = Math.round(src.width * escala), alto = Math.round(src.height * escala);
-  const mini = await getImage({ src, width: ancho, height: alto, format: 'webp', quality: 80 });
-  const full = await getImage({ src, format: 'webp', quality: 82 });
-  return { cat, ancho, alto, mini: mini.src, full: full.src };
-}));
-import Titulo from '../Titulo.astro';
+const galeria = await fotosGaleria();
 ---
-<!-- ===== 02 · FOTOGRAFÍA ===== -->
+<!-- ===== 03 · FOTOGRAFÍA ===== -->
 <section class="section fade-top" id="fotografia" style="--fade-from:#110F12">
   <div class="stars" aria-hidden="true"></div>
   <img class="moon" src={ruta('assets/deco/luna.webp')} alt="" aria-hidden="true" loading="lazy" decoding="async" width="320" height="320">
