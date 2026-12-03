@@ -115,6 +115,9 @@ if(!REDUCED){
   },{passive:true});
 }
 
+/* fichas revueltas de «cuando no estoy con algo tecnológico…» (src/scripts/fichas.js) */
+if($('#fichas')) import('./fichas.js').then(m=>m.iniciarFichas());
+
 /* ============================================================
    KAMI CAMINA SOBRE LA LÍNEA DEL HERO
    Conforme bajas, avanza por la línea hasta su lugar (a la derecha), con el balanceo de

@@ -410,6 +410,34 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .card h3{font-family:var(--body);font-weight:600;font-size:1rem;margin:8px 0 4px;color:var(--marfil)}
 .card p{font-size:.86rem;color:rgba(247,244,239,.72)}
 
+/* fichas revueltas (src/scripts/fichas.js): con JS las tarjetas se apilan en desorden,
+   cada una con su giro y desplazamiento (--rot, --dx, --dy); sin JS quedan en cuadrícula.
+   La foto, cuando la haya, va arriba como polaroid; mientras, el ícono en grande. */
+.fichas-nav{display:none}
+.js .fichas{
+  display:block;position:relative;width:min(280px,78vw);height:350px;margin:40px auto 0 !important;
+  touch-action:pan-y;-webkit-user-select:none;user-select:none;
+}
+.js .fichas .ficha{
+  position:absolute;inset:0;background:#170d11;border-color:rgba(201,162,39,.45);
+  box-shadow:0 16px 36px -18px rgba(0,0,0,.9);cursor:grab;
+  z-index:calc(20 - var(--i));
+  transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.97);
+  transition:transform .5s cubic-bezier(.2,.75,.2,1),border-color .3s,box-shadow .3s;
+}
+.js .fichas .ficha.arriba{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1);box-shadow:0 22px 44px -18px rgba(0,0,0,.95)}
+.js .fichas .ficha:active{cursor:grabbing}
+.js .ficha-foto{
+  display:grid;place-items:center;height:150px;margin:-4px -2px 14px;border-radius:9px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,rgba(201,162,39,.13),rgba(0,0,0,.3));
+  border:1px solid rgba(201,162,39,.22);
+}
+.js .ficha-foto .ico svg{width:52px;height:52px}
+.js .fichas .card h3{font-size:1.1rem}
+.js .fichas .card p{font-size:.9rem;line-height:1.5}
+.js .fichas-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:26px}
+.fichas-pista{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,244,239,.5)}
+
 /* ============================================================
    SECCIÓN 2 — FOTOGRAFÍA (negro elegante)
    ============================================================ */
