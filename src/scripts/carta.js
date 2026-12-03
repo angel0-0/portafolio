@@ -1,24 +1,45 @@
 /* ============================================================
    LA CARTA EN GRANDE (Sistemas)
-   La tarjeta tocada sale de donde estaba, da una vuelta sobre sí misma como carta de
-   baraja (cara y dorso) y se acomoda en grande. Se cierra con ✕, Esc o tocando fuera.
-   La usan el carrusel (carrusel.js) y los renglones (renglones.js): abre(tarjeta, desde),
-   donde «desde» es lo que se tocó (si no se da, la misma tarjeta).
+   Al tocar una tarjeta, se comporta como carta de baraja, en tres tiempos y sin cambiar de
+   medida hasta el final:
+   1. se levanta de su lugar,
+   2. da una vuelta completa hacia la derecha (se ve el dorso con 光 y regresa el frente),
+   3. ya de frente, se ensancha un poco para que la información se lea mejor.
+   Al cerrar (✕, Esc o tocando fuera) regresa a su lugar y baja.
+   La usa el carrusel (carrusel.js): abre(tarjeta, desde), donde «desde» es lo que se tocó
+   (si no se da, la misma tarjeta).
    ============================================================ */
 
 const EASE = 'cubic-bezier(.2,.75,.2,1)';
+const LEVANTA = 'translateY(-14px) scale(1.04)', QUIETA = 'translateY(0) scale(1)';
+const caja = (r) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
 
 export function prepararCarta() {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const visor = document.getElementById('carta-visor');
   const carta = visor?.querySelector('.carta-grande');
   const cara = visor?.querySelector('.carta-cara');
-  let origen = null, cierre = null;
-  const desde = (de, a) => `translate(${de.left - a.left}px,${de.top - a.top}px) scale(${de.width / a.width},${de.height / a.height})`;
+  let origen = null, inicio = null, cierre = null, vuelta = 0;
+  const detiene = () => carta.getAnimations().forEach((a) => a.cancel());
 
-  function abre(c, de = c) {
+  // a dónde se ensancha: un poco más ancha que la tarjeta, con la altura que pida su
+  // contenido, centrada sobre donde estaba y sin salirse de la pantalla
+  function destino(r) {
+    const m = 16, libre = innerWidth - 2 * m;
+    const w = Math.min(libre, 560, Math.max(r.width * 1.4, Math.min(440, libre)));
+    Object.assign(carta.style, { width: w + 'px', height: 'auto' });
+    const h = Math.min(carta.offsetHeight, innerHeight * .86);
+    const left = Math.min(Math.max(m, r.left + r.width / 2 - w / 2), innerWidth - m - w);
+    const top = Math.min(Math.max(m, r.top + r.height / 2 - h / 2), innerHeight - m - h);
+    return { left, top, width: w, height: h };
+  }
+
+  async function abre(c, de = c) {
     if (!visor) return;
     clearTimeout(cierre);
+    detiene();
+    if (origen) origen.style.visibility = '';
+    const n = ++vuelta;
     origen = de;
     const k = c.cloneNode(true);
     k.classList.remove('rev', 'vis');
@@ -27,28 +48,56 @@ export function prepararCarta() {
     cara.replaceChildren(k);
     visor.hidden = false;
     document.body.style.overflow = 'hidden';
+    const r = de.getBoundingClientRect();
+    inicio = { left: r.left, top: r.top, width: r.width, height: r.height };
+    const fin = destino(inicio);
+    Object.assign(carta.style, caja(reducido ? fin : inicio));
+    de.style.visibility = 'hidden';               // la carta sale de su lugar en el carrusel
     requestAnimationFrame(() => visor.classList.add('abierto'));
-    if (!reducido) {
-      // sale de donde estaba la tarjeta, da una vuelta completa y se acomoda en grande
-      const ini = desde(de.getBoundingClientRect(), carta.getBoundingClientRect());
-      carta.animate([
-        { transform: `${ini} rotateY(0deg)` },
-        { transform: 'translate(0,0) scale(.82) rotateY(180deg)', offset: .5 },
-        { transform: 'translate(0,0) scale(1) rotateY(360deg)' },
-      ], { duration: 820, easing: EASE });
-    }
-    document.getElementById('carta-cerrar')?.focus();
+    document.getElementById('carta-cerrar')?.focus({ preventScroll: true });
+    if (reducido) return;
+    try {
+      // 1. se levanta
+      await carta.animate([{ transform: `perspective(1100px) ${QUIETA}` }, { transform: `perspective(1100px) ${LEVANTA}` }],
+        { duration: 240, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }).finished;
+      if (n !== vuelta) return;
+      // 2. una vuelta completa a la derecha, con la misma medida
+      await carta.animate([
+        { transform: `perspective(1100px) ${LEVANTA} rotateY(0deg)` },
+        { transform: `perspective(1100px) ${LEVANTA} rotateY(360deg)` },
+      ], { duration: 780, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' }).finished;
+      if (n !== vuelta) return;
+      // 3. de frente: se ensancha un poco y se asienta
+      await carta.animate([
+        { ...caja(inicio), transform: `perspective(1100px) ${LEVANTA}` },
+        { ...caja(fin), transform: `perspective(1100px) ${QUIETA}` },
+      ], { duration: 440, easing: EASE, fill: 'forwards' }).finished;
+      if (n !== vuelta) return;
+      Object.assign(carta.style, caja(fin));
+      detiene();
+    } catch { /* se cerró a medio camino */ }
   }
-  function cierra() {
+
+  async function cierra() {
     if (!visor || visor.hidden || !visor.classList.contains('abierto')) return;
+    const n = ++vuelta;
     visor.classList.remove('abierto');
     document.body.style.overflow = '';
-    if (!reducido) carta.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-    cierre = setTimeout(() => {
-      visor.hidden = true;
-      carta.getAnimations().forEach((a) => a.cancel());
-      origen?.focus?.({ preventScroll: true });
-    }, reducido ? 0 : 280);
+    const de = origen;
+    if (!reducido && inicio) {
+      // regresa a su lugar y baja
+      const r = carta.getBoundingClientRect();
+      detiene();
+      Object.assign(carta.style, caja(r));
+      try {
+        await carta.animate([{ ...caja(r) }, { ...caja(inicio) }], { duration: 340, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).finished;
+      } catch { return; }
+      if (n !== vuelta) return;
+    }
+    visor.hidden = true;
+    detiene();
+    if (de) { de.style.visibility = ''; de.focus?.({ preventScroll: true }); }
+    origen = null;
   }
   document.getElementById('carta-cerrar')?.addEventListener('click', cierra);
   visor?.addEventListener('click', (e) => { if (e.target === visor) cierra(); });

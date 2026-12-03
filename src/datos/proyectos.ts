@@ -23,6 +23,7 @@ export type Proyecto = {
 const sitios = [
   { nombre: 'Maquinados Industriales Herrera', url: 'https://herrera-maquinados-web.angel-herr-808.workers.dev' },
   { nombre: 'Kuroi Branding Studio', url: 'https://kuroi-design-web.angel-herr-808.workers.dev' },
+  { nombre: 'ITAMA', url: 'https://itama.mx' },
 ];
 
 export const proyectos: Proyecto[] = [
