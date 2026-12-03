@@ -671,9 +671,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 }
 /* con JS, el número y la barra esperan a que su código los ponga en 20 y vacía */
 .js .xp:not(.xp-listo) .xp-lvl,.js .xp:not(.xp-listo) .xp-bar{visibility:hidden}
-/* la barra se llena con transform (src/scripts/xp.js); sin JS queda en su cuarto */
+/* la barra se llena con transform (src/scripts/xp.js); sin JS queda en 7/8 */
 .xp-fill{
-  height:100%;width:100%;transform:scaleX(.25);transform-origin:left;
+  height:100%;width:100%;transform:scaleX(.875);transform-origin:left;
   background:linear-gradient(#b4f43c 0 30%,#7ac70c 30% 85%,#5e9c08 85% 100%);
 }
 /* orbe de experiencia: un bloque verde que brilla, como los de Minecraft */
