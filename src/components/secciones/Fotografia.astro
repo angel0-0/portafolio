@@ -26,17 +26,19 @@ const galeria = await fotosGaleria();
       <button data-cat="gatos">{tx.f_gatos}</button>
       <button data-cat="motos">{tx.f_motos}</button>
     </div>
-    <div class="gal-wrap" id="gal-wrap">
-    <div class="gallery" id="gallery">
+    <!-- galería flotante: la arma src/scripts/galeria.js con las fotos de esta lista -->
+    <div class="tira" id="tira" role="group" aria-label={tx.a_galeria} data-vel="0"></div>
+    <div class="tira-nav">
+      <button class="case-btn" id="tira-prev" type="button" aria-label={tx.a_prev}>‹</button>
+      <span class="fichas-pista">{tx.tira_pista}</span>
+      <button class="case-btn" id="tira-next" type="button" aria-label={tx.a_next}>›</button>
+    </div>
+    <ul class="fotos-lista" id="fotos-lista">
       {galeria.map((f) => (
-        <figure class="g-item" data-cat={f.cat}>
-          <button class="g-btn" data-full={f.full} aria-label={tx.a_ampliar}>
-            <img data-src={f.mini} decoding="async" width={f.ancho} height={f.alto} alt={tx[`alt_${f.cat}`]}>
-          </button>
-        </figure>
+        <li data-cat={f.cat} data-full={f.full} data-w={f.ancho} data-h={f.alto}>
+          <a href={f.full} target="_blank" rel="noopener"><img data-mini src={f.mini} width={f.ancho} height={f.alto} alt={tx[`alt_${f.cat}`]} loading="lazy" decoding="async"></a>
+        </li>
       ))}
-    </div>
-    </div>
-    <button class="gal-more" id="gal-more" type="button" data-mas={tx.gal_more} data-menos={tx.gal_less}><span id="gal-more-label">{tx.gal_more}</span></button>
+    </ul>
   </div>
 </section>

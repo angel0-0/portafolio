@@ -25,7 +25,7 @@ function toggleMenu(force){
 }
 burger.addEventListener('click', ()=>toggleMenu());
 $$('.menu a').forEach(a=>a.addEventListener('click', ()=>toggleMenu(false)));
-addEventListener('keydown', e=>{ if(e.key==='Escape'){ toggleMenu(false); closeLB(); }});
+addEventListener('keydown', e=>{ if(e.key==='Escape') toggleMenu(false); });
 
 /* ============================================================
    REVELADOS AL HACER SCROLL
@@ -148,192 +148,14 @@ if(kami && !REDUCED){
 }
 
 /* ============================================================
-   GALERÍA — filtros + lightbox + lazy
+   GALERÍA FLOTANTE Y VISOR (src/scripts/galeria.js): se descarga al acercarse
    ============================================================ */
-$$('.filtros button').forEach(b=>b.addEventListener('click', ()=>{
-  $$('.filtros button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  const cat = b.dataset.cat;
-  $$('.g-item').forEach(it=>it.classList.toggle('hide', cat!=='todo' && it.dataset.cat!==cat));
-  masonry();
-  updateGal();
-  loadThumbs();
-  // las fotos que quedan vuelven a entrar, escalonadas: se esconden sin transición y el
-  // observador las destapa conforme se ven (las de debajo de «ver más», cuando se abra)
-  if(!REDUCED){
-    const visibles = $$('.g-item:not(.hide)');
-    visibles.forEach(it=>{ it.style.transition = 'none'; it.classList.remove('in'); });
-    void gal.offsetHeight;
-    visibles.forEach(it=>{ it.style.transition = ''; gObs.observe(it); });
-  }
-}));
-
-/* masonry por filas: cada item calcula su alto con width/height del img */
-function masonry(){
-  const gal = document.getElementById('gallery');
-  if(!gal) return;
-  const rowH = parseFloat(getComputedStyle(gal).gridAutoRows) || 2;
-  const gap  = parseFloat(getComputedStyle(gal).rowGap) || 0;
-  $$('.g-item').forEach(it=>{
-    if(it.classList.contains('hide')){ it.style.gridRowEnd = ''; return; }
-    const im = it.querySelector('img');
-    const w = it.getBoundingClientRect().width;
-    if(!w) return;
-    const mb = parseFloat(getComputedStyle(it).marginBottom) || 0;
-    const h = w * im.getAttribute('height') / im.getAttribute('width');
-    it.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((h + mb + gap) / (rowH + gap)));
-  });
+if($('#tira')){
+  const galObs = new IntersectionObserver(es=>{
+    if(es.some(e=>e.isIntersecting)){ galObs.disconnect(); import('./galeria.js').then(m=>m.iniciarGaleria()); }
+  },{rootMargin:'800px 0px'});
+  galObs.observe($('#fotografia'));
 }
-let mzT = null;
-function scheduleMasonry(){ clearTimeout(mzT); mzT = setTimeout(()=>{ masonry(); updateGal(); }, 60); }
-// recalcular en cada momento en que el layout puede cambiar
-requestAnimationFrame(()=>requestAnimationFrame(()=>{ masonry(); updateGal(); }));
-addEventListener('load', scheduleMasonry);
-addEventListener('resize', scheduleMasonry);
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMasonry);
-$$('.g-item img').forEach(im=>{
-  if(!im.complete) im.addEventListener('load', scheduleMasonry, {once:true});
-});
-masonry();
-
-/* carga diferida de miniaturas: el loading="lazy" nativo pedía casi todas de golpe,
-   así que solo se piden las que caben en la zona visible de la galería;
-   el resto, al abrir "ver más" o al cambiar de filtro */
-function loadThumbs(all){
-  const wrap = document.getElementById('gal-wrap');
-  const open = all || wrap.classList.contains('open');
-  const limit = wrap.getBoundingClientRect().bottom + 200;
-  $$('.g-item:not(.hide) img[data-src]').forEach(im=>{
-    if(open || im.getBoundingClientRect().top < limit){ im.src = im.dataset.src; im.removeAttribute('data-src'); }
-  });
-}
-const thumbObs = new IntersectionObserver(es=>{
-  if(es.some(e=>e.isIntersecting)){ loadThumbs(); thumbObs.disconnect(); }
-},{rootMargin:'400px 0px'});
-thumbObs.observe(document.getElementById('fotografia'));
-
-/* revelación de la galería: las fotos que aparecen juntas entran una tras otra */
-const gObs = new IntersectionObserver(es=>{
-  es.filter(e=>e.isIntersecting).forEach((e, n)=>{
-    e.target.style.setProperty('--d', Math.min(n, 11) * 70 + 'ms');
-    e.target.classList.add('in');
-    gObs.unobserve(e.target);
-  });
-},{threshold:.05});
-$$('.g-item').forEach(it=>{
-  gObs.observe(it);
-  const im = it.querySelector('img');
-  const ok = ()=>im.classList.add('ok');
-  if(im.complete && im.naturalWidth) ok();
-  else { im.addEventListener('load', ok); im.addEventListener('error', ok); }
-});
-
-/* ver más / ver menos de la galería (los dos textos vienen en el botón) */
-const gw = $('#gal-wrap'), gmBtn = $('#gal-more'), gmLabel = $('#gal-more-label'), gal = $('#gallery');
-const baseH = ()=> innerWidth <= 760 ? 640 : 780;
-function updateGalLabel(){ if(gmLabel && gw) gmLabel.textContent = gw.classList.contains('open') ? gmBtn.dataset.menos : gmBtn.dataset.mas; }
-function updateGal(){
-  if(!gw) return;
-  const open = gw.classList.contains('open');
-  const overflowing = gal.scrollHeight > baseH() + 2;
-  gmBtn.hidden = !open && !overflowing;
-  gw.classList.toggle('no-overflow', !open && !overflowing);
-  updateGalLabel();
-}
-gmBtn.addEventListener('click', ()=>{
-  const opening = !gw.classList.contains('open');
-  gw.classList.toggle('open', opening);
-  if(opening){
-    loadThumbs(true);
-    gw.style.maxHeight = gw.scrollHeight + 'px';
-    const end = e=>{
-      if(e.propertyName !== 'max-height') return;
-      if(gw.classList.contains('open')) gw.style.maxHeight = 'none';
-      gw.removeEventListener('transitionend', end);
-    };
-    gw.addEventListener('transitionend', end);
-  } else {
-    gw.style.maxHeight = gw.scrollHeight + 'px';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ gw.style.maxHeight = baseH() + 'px'; }));
-    gw.scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'});
-  }
-  updateGal();
-});
-updateGal();
-
-const lb = $('#lightbox'), lbImg = $('#lb-img'), lbCount = $('#lb-count');
-let lbList = [], lbIdx = 0, lbReturnFocus = null, lbCierre = null;
-function visibleItems(){ return $$('.g-item:not(.hide) .g-btn'); }
-const EASE = 'cubic-bezier(.2,.75,.2,1)';
-const miniDe = b=>{ const im = b.querySelector('img'); return im.currentSrc || im.getAttribute('src') || im.dataset.src; };
-/* medida de la foto en el visor: cabe en 92vw × 82vh con su proporción, sin pasar de los
-   1680 px de la foto completa. Se fija de antemano para que la miniatura y la foto completa
-   ocupen lo mismo y no brinque al cambiar una por otra. */
-function medidaLB(b){
-  const im = b.querySelector('img'), r = im.getAttribute('width') / im.getAttribute('height');
-  let w = Math.min(innerWidth * .92, r >= 1 ? 1680 : 1680 * r), h = w / r;
-  if(h > innerHeight * .82){ h = innerHeight * .82; w = h * r; }
-  return {w, h};
-}
-/* de la caja «a» a la caja «de»: lo que hay que mover y escalar la foto del visor */
-const desde = (de, a)=>`translate(${de.left - a.left}px,${de.top - a.top}px) scale(${de.width / a.width},${de.height / a.height})`;
-function openLB(btn){
-  lbList = visibleItems();
-  lbIdx = lbList.indexOf(btn);
-  lbReturnFocus = btn;
-  clearTimeout(lbCierre);
-  lbImg.getAnimations().forEach(a=>a.cancel());
-  showLB(0);
-  lb.hidden = false;
-  document.body.style.overflow = 'hidden';
-  requestAnimationFrame(()=>lb.classList.add('abierto'));
-  // la foto crece desde su miniatura hasta su lugar en el visor
-  if(!REDUCED) lbImg.animate([{transform: desde(btn.getBoundingClientRect(), lbImg.getBoundingClientRect())}, {transform:'none'}], {duration:500, easing:EASE});
-  $('#lb-close').focus();
-}
-function showLB(dir){
-  const b = lbList[lbIdx], n = lbIdx, {w, h} = medidaLB(b);
-  lbImg.style.width = w + 'px';
-  lbImg.style.height = h + 'px';
-  lbImg.src = miniDe(b);                 // la miniatura ya está en caché: se ve al instante
-  lbImg.alt = b.querySelector('img').alt;
-  lbCount.textContent = (lbIdx+1) + ' / ' + lbList.length;
-  // al pasar a la siguiente o la anterior, entra deslizándose desde ese lado
-  if(dir && !REDUCED) lbImg.animate([{opacity:0, transform:`translateX(${dir * 46}px)`}, {opacity:1, transform:'none'}], {duration:340, easing:EASE});
-  // y cuando llega la foto completa, toma su lugar
-  const full = new Image();
-  full.src = b.dataset.full;
-  full.decode().then(()=>{ if(lbIdx === n && !lb.hidden) lbImg.src = full.src; }).catch(()=>{});
-}
-function closeLB(){
-  if(lb.hidden || !lb.classList.contains('abierto')) return;
-  lb.classList.remove('abierto');
-  document.body.style.overflow = '';
-  // regresa a su miniatura si está a la vista; si no, solo se desvanece
-  const b = lbList[lbIdx], de = b && b.getBoundingClientRect();
-  if(!REDUCED && de && de.bottom > 0 && de.top < innerHeight){
-    lbImg.animate([{transform:'none'}, {transform: desde(de, lbImg.getBoundingClientRect())}], {duration:380, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards'});
-  }
-  lbCierre = setTimeout(()=>{
-    lb.hidden = true;
-    lbImg.getAnimations().forEach(a=>a.cancel());
-    if(lbReturnFocus) lbReturnFocus.focus({preventScroll:true});
-  }, REDUCED ? 0 : 380);
-}
-function stepLB(d){ lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLB(d); }
-document.addEventListener('click', e=>{
-  const btn = e.target.closest('.g-btn');
-  if(btn) openLB(btn);
-});
-$('#lb-close').addEventListener('click', closeLB);
-$('#lb-prev').addEventListener('click', ()=>stepLB(-1));
-$('#lb-next').addEventListener('click', ()=>stepLB(1));
-lb.addEventListener('click', e=>{ if(e.target===lb) closeLB(); });
-addEventListener('keydown', e=>{
-  if(lb.hidden) return;
-  if(e.key==='ArrowLeft') stepLB(-1);
-  if(e.key==='ArrowRight') stepLB(1);
-});
 
 /* carrusel de casos — infinito (clones a ambos lados + salto invisible) */
 const cg = $('#case-grid');

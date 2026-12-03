@@ -55,9 +55,9 @@ for (const f of todos) {
   if (pedidos.has(web(f)) && extname(f) === '.js') js += gzipSync(await readFile(f)).length;
 }
 
-// Miniaturas: las que index.html pide con data-src.
+// Miniaturas: las de la lista de la galería (data-mini). Se piden conforme entran a la tira.
 let mini = 0;
-for (const m of html.matchAll(/data-src="(\/portafolio\/_astro\/[^"]+)"/g)) {
+for (const m of html.matchAll(/data-mini src="(\/portafolio\/_astro\/[^"]+)"/g)) {
   mini += (await stat(join(DIST, m[1].slice(BASE.length + 1)))).size;
 }
 
