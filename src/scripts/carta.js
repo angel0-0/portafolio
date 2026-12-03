@@ -4,8 +4,8 @@
    medida hasta el final:
    1. se levanta de su lugar,
    2. da una vuelta completa hacia la derecha (se ve el dorso con 光 y regresa el frente),
-   3. ya de frente, se va al centro de la pantalla y se ensancha para que la información se
-      lea mejor.
+   3. ya de frente, se va al centro de la pantalla y (en pc) se ensancha para que la
+      información se lea mejor; en celular conserva su ancho.
    Al cerrar (✕, Esc o tocando fuera) regresa a su lugar y baja.
    La usa el carrusel (carrusel.js): abre(tarjeta, desde), donde «desde» es lo que se tocó
    (si no se da, la misma tarjeta).
@@ -27,7 +27,8 @@ export function prepararCarta() {
   // pida su contenido (hasta el 86 % de la pantalla; si no cabe, se desplaza por dentro)
   function destino(r) {
     const m = 16, libre = innerWidth - 2 * m;
-    const w = Math.min(libre, 640, Math.max(r.width * 1.75, Math.min(540, libre)));
+    // en celular conserva su ancho: la tarjeta ya ocupa casi toda la pantalla
+    const w = innerWidth <= 760 ? Math.min(r.width, libre) : Math.min(libre, 640, Math.max(r.width * 1.75, Math.min(540, libre)));
     Object.assign(carta.style, { width: w + 'px', height: 'auto' });
     const h = Math.min(carta.offsetHeight, innerHeight * .86);
     return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h };
