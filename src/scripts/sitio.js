@@ -174,7 +174,11 @@ if($('#tira')){
 }
 
 /* carrusel de Sistemas (src/scripts/carrusel.js) */
-if($('#case-grid')) import('./carrusel.js').then(m=>m.iniciarCarrusel());
+// con ?renglones, la otra opción para comparar: renglones que se despliegan (src/scripts/renglones.js)
+if($('#case-grid')){
+  if(new URLSearchParams(location.search).has('renglones')) import('./renglones.js').then(m=>m.iniciarRenglones());
+  else import('./carrusel.js').then(m=>m.iniciarCarrusel());
+}
 
 /* ============================================================
    TERMINAL "HACIA DÓNDE VOY" — tipeo al entrar en vista

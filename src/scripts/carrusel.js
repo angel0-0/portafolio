@@ -5,10 +5,10 @@
      a la izquierda y a la derecha, que se funden con el fondo.
    - Se desliza con el dedo, con el touchpad, con las flechas y arrastrando con el ratón.
    - Al tocar una tarjeta, da una vuelta sobre sí misma como carta de baraja y se abre en
-     grande. Se cierra con ✕, Esc o tocando fuera.
+     grande (src/scripts/carta.js).
    ============================================================ */
 
-const EASE = 'cubic-bezier(.2,.75,.2,1)';
+import { prepararCarta } from './carta.js';
 
 export function iniciarCarrusel() {
   const cg = document.getElementById('case-grid');
@@ -81,48 +81,5 @@ export function iniciarCarrusel() {
     if (c) abre(c);
   }, true);
 
-  /* ---------- la carta en grande ---------- */
-  const visor = document.getElementById('carta-visor');
-  const carta = visor?.querySelector('.carta-grande');
-  const cara = visor?.querySelector('.carta-cara');
-  let origen = null, cierre = null;
-  const desde = (de, a) => `translate(${de.left - a.left}px,${de.top - a.top}px) scale(${de.width / a.width},${de.height / a.height})`;
-
-  function abre(c) {
-    if (!visor) return;
-    clearTimeout(cierre);
-    origen = c;
-    const k = c.cloneNode(true);
-    k.classList.remove('rev', 'vis');
-    k.removeAttribute('aria-hidden');
-    k.querySelectorAll('a,button').forEach((el) => el.removeAttribute('tabindex'));
-    cara.replaceChildren(k);
-    visor.hidden = false;
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => visor.classList.add('abierto'));
-    if (!reducido) {
-      // sale de donde estaba la tarjeta, da una vuelta completa y se acomoda en grande
-      const ini = desde(c.getBoundingClientRect(), carta.getBoundingClientRect());
-      carta.animate([
-        { transform: `${ini} rotateY(0deg)` },
-        { transform: 'translate(0,0) scale(.82) rotateY(180deg)', offset: .5 },
-        { transform: 'translate(0,0) scale(1) rotateY(360deg)' },
-      ], { duration: 820, easing: EASE });
-    }
-    document.getElementById('carta-cerrar')?.focus();
-  }
-  function cierra() {
-    if (!visor || visor.hidden || !visor.classList.contains('abierto')) return;
-    visor.classList.remove('abierto');
-    document.body.style.overflow = '';
-    if (!reducido) carta.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.9)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-    cierre = setTimeout(() => {
-      visor.hidden = true;
-      carta.getAnimations().forEach((a) => a.cancel());
-      origen?.focus?.({ preventScroll: true });
-    }, reducido ? 0 : 280);
-  }
-  document.getElementById('carta-cerrar')?.addEventListener('click', cierra);
-  visor?.addEventListener('click', (e) => { if (e.target === visor) cierra(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') cierra(); });
+  const abre = prepararCarta();
 }
