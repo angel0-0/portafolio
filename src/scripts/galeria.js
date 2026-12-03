@@ -30,8 +30,9 @@ const TOPE = 140;                // px por cuadro: el límite de velocidad, ya m
 const RAPIDO = 16;               // desde aquí empieza el efecto de velocidad
 const LIBRE = 28;                // al soltar más rápido que esto, gira libre
 const GIRO = 2800;               // ms que dura el giro libre, del arranque hasta parar
-// curvatura de los lados (la perspectiva sale del CSS de .tira)
-const PERSPECTIVA = 1100, FONDO = 300, U_MAX = 1.4;
+// curvatura de los lados. Se calcula aquí y se dibuja con transformaciones 2D (traslado y
+// escala): con 3D cada cuadro es una capa aparte y en Firefox eso la trababa
+const PERSPECTIVA = 1100, FONDO = 300, U_MAX = 1.4, GIRO_Y = 32 * Math.PI / 180;
 // lo más que se acerca al centro un cuadro de la orilla: con eso se sabe cuánto hay que
 // alejarlo para que entre y salga sin que se vea
 const K_MIN = PERSPECTIVA / (PERSPECTIVA + FONDO * U_MAX * U_MAX);
@@ -161,9 +162,12 @@ export function iniciarGaleria() {
       for (const s of c.fila) s.x -= vel * c.prof;
       rellena(c);
       for (const s of c.fila) {
-        const u = Math.max(-U_MAX, Math.min(U_MAX, (s.x + s.w / 2 - centro) / centro));
-        const z = -(u * u) * FONDO;          // los de los lados se alejan
-        s.el.style.transform = `translate3d(${s.x.toFixed(1)}px,${(s.y - s.h / 2).toFixed(1)}px,${z.toFixed(0)}px) rotateY(${(u * 32).toFixed(1)}deg)` +
+        const xc = s.x + s.w / 2;
+        const u = Math.max(-U_MAX, Math.min(U_MAX, (xc - centro) / centro));
+        // los de los lados se alejan (se achican hacia el centro) y se ven de lado (más angostos)
+        const k = PERSPECTIVA / (PERSPECTIVA + u * u * FONDO);
+        const px = centro + (xc - centro) * k - s.w / 2, py = s.y * k - s.h / 2;
+        s.el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${(k * Math.cos(u * GIRO_Y)).toFixed(3)},${k.toFixed(3)})` +
           (e ? ` skewX(${incl.toFixed(1)}deg) scaleX(${estira.toFixed(3)})` : '');
       }
     }

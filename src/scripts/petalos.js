@@ -128,6 +128,9 @@ export function iniciarPetalos(contenedor) {
   const esquivas = [...contenedor.querySelectorAll('.petalo-esquiva')].map((el) => ({ el, movido: false }));
   let mx = 0, my = 0, esperando = false;
   addEventListener('pointermove', (e) => {
+    // con el botón apretado (arrastrando la galería o el carrusel) no: medir los pétalos en
+    // cada movimiento obliga a recalcular la página justo cuando más se mueve
+    if (e.buttons) return;
     mx = e.clientX; my = e.clientY;
     if (esperando) return;
     esperando = true;

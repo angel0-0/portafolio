@@ -44,21 +44,28 @@ export function iniciarCarrusel() {
   document.getElementById('case-next')?.addEventListener('click', () => cg.scrollBy({ left: paso(), behavior: reducido ? 'auto' : 'smooth' }));
 
   /* ---------- arrastrar con el ratón (en táctil el navegador ya lo hace solo) ---------- */
-  let x0 = 0, sl0 = 0, movio = 0;
+  // El puntero se «captura» hasta que de verdad se arrastra: con la captura puesta desde el
+  // inicio, Firefox y Chrome mandan el clic al carrusel y no a la tarjeta, y no abría.
+  let x0 = 0, sl0 = 0, movio = 0, pid = null, tocada = null;
   cg.addEventListener('pointerdown', (e) => {
-    arrastrando = true; movio = 0;
-    if (e.pointerType !== 'mouse') return;
+    movio = 0; tocada = e.target.closest('.case');
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    arrastrando = true; pid = e.pointerId;
     x0 = e.clientX; sl0 = cg.scrollLeft;
-    cg.classList.add('arrastrando');            // sin imán mientras se arrastra
-    try { cg.setPointerCapture(e.pointerId); } catch {}
   });
   cg.addEventListener('pointermove', (e) => {
-    if (!arrastrando || e.pointerType !== 'mouse' || !cg.classList.contains('arrastrando')) return;
+    if (!arrastrando || e.pointerId !== pid) return;
     const dx = e.clientX - x0;
     movio = Math.max(movio, Math.abs(dx));
+    if (movio < 6) return;                       // todavía es un clic
+    if (!cg.classList.contains('arrastrando')) {
+      cg.classList.add('arrastrando');          // sin imán mientras se arrastra
+      try { cg.setPointerCapture(pid); } catch {}
+    }
     cg.scrollLeft = sl0 - dx;
   });
   const suelta = () => {
+    if (!arrastrando) return;
     arrastrando = false;
     cg.classList.remove('arrastrando');        // el imán vuelve y acomoda la tarjeta más cercana
     programa();
@@ -69,7 +76,8 @@ export function iniciarCarrusel() {
   cg.addEventListener('click', (e) => {
     if (movio > 6) { movio = 0; e.preventDefault(); e.stopPropagation(); return; }
     if (e.target.closest('a')) return;
-    const c = e.target.closest('.case');
+    const c = e.target.closest('.case') || tocada;
+    tocada = null;
     if (c) abre(c);
   }, true);
 

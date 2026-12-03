@@ -400,6 +400,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
    .acostada al principio, caminando mientras se baja, y .llego: se sienta en su lugar */
 .cat-sentada,.cat-acostada{opacity:0;transition:opacity .45s ease,transform .3s ease,filter .3s ease;pointer-events:none}
 .cat-acostada{width:110px}
+.cat-sentada{width:92px}
 /* de acostada a caminando y de vuelta, sin fundido: si se funden se ven las dos poses encimadas
    un instante en el mismo lugar (el destello del primer paso) */
 .rose-divider .kami-camina,.rose-divider .cat-acostada{transition:transform .3s ease,filter .3s ease}
@@ -491,7 +492,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .tira,.tira-nav{display:none}
 .js .tira{
   display:block;position:relative;height:560px;width:100vw;margin:30px 0 0 calc(50% - 50vw);
-  overflow:hidden;perspective:1100px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;
+  overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;
   contain:strict;               /* lo que pase adentro no recalcula el resto de la página */
 }
 .js .tira:active{cursor:grabbing}
@@ -500,14 +501,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .tira::before,.tira::after{content:"";position:absolute;top:0;bottom:0;width:13%;z-index:10;pointer-events:none}
 .tira::before{left:0;background:linear-gradient(90deg,var(--negro) 0%,rgba(11,10,11,.55) 45%,transparent)}
 .tira::after{right:0;background:linear-gradient(270deg,var(--negro) 0%,rgba(11,10,11,.55) 45%,transparent)}
-/* líneas de velocidad: solo aparecen al arrastrar o aventar rápido (el JS pone .rapido) */
+/* líneas de velocidad: solo aparecen al arrastrar o aventar rápido (el JS pone .rapido).
+   Dos franjas a los lados, sin máscara (una máscara a todo lo ancho se recalcula en cada cuadro) */
 .tira-lineas{
   position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .18s ease;
-  background:
-    repeating-linear-gradient(180deg,transparent 0 37px,rgba(255,45,107,.22) 37px 38px,transparent 38px 91px),
-    repeating-linear-gradient(180deg,transparent 0 59px,rgba(201,162,39,.18) 59px 60px,transparent 60px 133px);
-  -webkit-mask-image:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);
-          mask-image:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);
+  --l1:repeating-linear-gradient(180deg,transparent 0 37px,rgba(255,45,107,.2) 37px 38px,transparent 38px 91px);
+  --l2:repeating-linear-gradient(180deg,transparent 0 59px,rgba(201,162,39,.16) 59px 60px,transparent 60px 133px);
+  background:var(--l1) left top/24% 100% no-repeat,var(--l2) left top/24% 100% no-repeat,
+             var(--l1) right top/24% 100% no-repeat,var(--l2) right top/24% 100% no-repeat;
 }
 .tira.rapido .tira-lineas{opacity:1}
 .cuadro{
@@ -519,7 +520,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .tira.cambia .cuadro{opacity:0;transition-duration:.2s;transition-delay:0s}
 .cuadro img{
   display:block;width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none;
-  box-shadow:0 10px 22px -14px rgba(0,0,0,.9),0 0 14px -8px rgba(255,45,107,.3);
+  box-shadow:0 10px 20px -14px rgba(0,0,0,.9);
   transition:transform .3s ease;
 }
 .cuadro:hover img{transform:scale(1.04)}
@@ -803,6 +804,7 @@ footer .k{color:rgba(201,162,39,.5)}
   .cat-walk{width:84px;right:4%}
   .kami-camina{width:94px;height:59px}
   .cat-acostada{width:84px}
+  .cat-sentada{width:70px}
   .kami-dormida{width:84px;top:30px}
   /* gustos en 2 columnas: la sección medía ~3 pantallas en una sola */
   .cards{grid-template-columns:1fr 1fr;gap:10px}
