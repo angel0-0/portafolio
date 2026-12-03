@@ -63,4 +63,12 @@ import Titulo from '../Titulo.astro';
       <a class="contact-cta serv-cta rev" href="#contacto">{tx.serv_cta}</a>
     </div>
   </div>
+  <!-- la tarjeta abierta en grande (src/scripts/carrusel.js): cara y dorso, como carta -->
+  <div class="carta-visor" id="carta-visor" hidden>
+    <button class="lb-btn lb-close" id="carta-cerrar" type="button" aria-label={tx.a_cerrar}>✕</button>
+    <div class="carta-grande" role="dialog" aria-modal="true">
+      <div class="carta-cara"></div>
+      <div class="carta-dorso" aria-hidden="true"><span>光</span></div>
+    </div>
+  </div>
 </section>

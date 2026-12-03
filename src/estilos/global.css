@@ -529,6 +529,28 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .fotos-lista img{width:100%;height:auto;border-radius:8px}
 .js .fotos-lista{display:none}
 
+/* carta de Sistemas abierta en grande: da una vuelta (cara y dorso) y se acomoda */
+.carta-visor{
+  position:fixed;inset:0;z-index:300;background:rgba(5,4,5,.9);display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .35s ease;perspective:1400px;
+}
+.carta-visor[hidden]{display:none}
+.carta-visor.abierto{opacity:1}
+.carta-grande{position:relative;width:min(520px,92vw);transform-style:preserve-3d}
+.carta-cara,.carta-dorso{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carta-cara .case{
+  transform:none !important;cursor:default;max-height:86vh;overflow:auto;padding:34px 32px 48px;
+  font-size:1.05rem;box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 50px -20px rgba(201,162,39,.35);
+}
+.carta-cara .case h3{font-size:1.45rem}
+.carta-cara .case dl{font-size:1rem}
+.carta-cara .case .metric{font-size:2.4rem}
+.carta-dorso{
+  position:absolute;inset:0;transform:rotateY(180deg);border-radius:14px;display:grid;place-items:center;
+  background:repeating-linear-gradient(45deg,rgba(201,162,39,.12) 0 2px,transparent 2px 14px),linear-gradient(160deg,#3d0e17,var(--vino));
+  border:1px solid var(--oro);color:var(--oro);font-size:5rem;
+}
+
 /* lightbox */
 .lightbox{
   position:fixed;inset:0;z-index:300;background:rgba(5,4,5,.93);
@@ -565,11 +587,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .case-nav{display:flex;justify-content:flex-end;gap:10px;margin:16px 0 10px}
 .case-btn{width:40px;height:40px;border-radius:50%;background:none;border:1px solid rgba(201,162,39,.5);color:var(--oro);font-size:1.3rem;line-height:1;transition:all .25s}
 .case-btn:hover{border-color:var(--neon);color:var(--neon)}
+/* a todo lo ancho: se ven tarjetas a los dos lados y se funden con el fondo. El relleno de
+   los lados alinea la primera tarjeta con el texto de la sección. */
 .case-grid{
+  --lado:max(22px, calc((100vw - var(--max-w)) / 2 + 22px));
   display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,310px);gap:18px;
-  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:4px 4px 10px;
-  scrollbar-width:none;
+  width:100vw;margin-left:calc(50% - 50vw);padding:10px var(--lado) 14px;scroll-padding-inline:var(--lado);
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
 }
+.case-grid.arrastrando{scroll-snap-type:none;cursor:grabbing}
 .case-grid::-webkit-scrollbar{display:none}
 .case-link{
   position:absolute;right:14px;bottom:10px;font-family:var(--mono);font-size:1.3rem;
@@ -585,7 +613,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 }
 .case dl{flex:1;display:flex;flex-direction:column}
 .case dl dt:last-of-type{margin-top:auto;padding-top:16px}
-.case:hover{transform:translateY(-4px);border-color:var(--oro)}
+.case{cursor:pointer}
+.case:hover{transform:scale(1.035);border-color:var(--oro)}
 .case .num{
   font-family:var(--mono);font-size:.66rem;color:var(--oro);letter-spacing:.2em;
 }

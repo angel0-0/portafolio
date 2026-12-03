@@ -173,38 +173,8 @@ if($('#tira')){
   galObs.observe($('#fotografia'));
 }
 
-/* carrusel de casos — infinito (clones a ambos lados + salto invisible) */
-const cg = $('#case-grid');
-if(cg){
-  const GAP = 18;
-  const originals = [...cg.children];
-  const N = originals.length;
-  const clones = ()=>originals.map(c=>{
-    const k = c.cloneNode(true);
-    k.classList.remove('rev','vis');
-    k.setAttribute('aria-hidden','true');
-    k.querySelectorAll('a,button').forEach(el=>el.tabIndex=-1);
-    return k;
-  });
-  clones().reverse().forEach(k=>cg.prepend(k));
-  clones().forEach(k=>cg.append(k));
-  const step  = ()=>((cg.children[0].getBoundingClientRect().width || 300) + GAP);
-  const block = ()=>step()*N;
-  requestAnimationFrame(()=>{ cg.scrollLeft = block(); });
-  let idleT = null, dragging = false;
-  const normalize = ()=>{
-    if(dragging) return;
-    const b = block(), sl = cg.scrollLeft;
-    if(sl < b)            cg.scrollLeft = sl + b;
-    else if(sl >= 2 * b)  cg.scrollLeft = sl - b;
-  };
-  const queueNorm = ()=>{ clearTimeout(idleT); idleT = setTimeout(normalize, 90); };
-  cg.addEventListener('scroll', queueNorm, {passive:true});
-  cg.addEventListener('pointerdown', ()=>{ dragging = true; }, {passive:true});
-  addEventListener('pointerup', ()=>{ dragging = false; queueNorm(); }, {passive:true});
-  $('#case-prev').addEventListener('click', ()=>cg.scrollBy({left:-step(), behavior:REDUCED?'auto':'smooth'}));
-  $('#case-next').addEventListener('click', ()=>cg.scrollBy({left: step(), behavior:REDUCED?'auto':'smooth'}));
-}
+/* carrusel de Sistemas (src/scripts/carrusel.js) */
+if($('#case-grid')) import('./carrusel.js').then(m=>m.iniciarCarrusel());
 
 /* ============================================================
    TERMINAL "HACIA DÓNDE VOY" — tipeo al entrar en vista
