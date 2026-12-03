@@ -5,13 +5,19 @@
    - Cada capa es una tira infinita: entre una foto y la siguiente siempre hay el mismo
      espacio, sea vertical u horizontal. Los cuadros que salen de la vista se guardan y se
      reusan para la foto que entra por el otro lado. Suben y bajan en zigzag.
-   - A cada lado los cuadros giran y se alejan (curvatura).
+   - A cada lado los cuadros se alejan y se ven de lado (curvatura).
    - Aventada rápida: gira libre como una rueda de ratón de giro libre, y en menos de 3 s
      frena sola. Rápido, los cuadros se estiran e inclinan hacia donde van, aparecen líneas
      de velocidad y todas las capas usan la foto chica (al parar, la de adelante vuelve a la
      buena). Despacio o normal, nada. Con «reducir movimiento», sin inercia ni efectos.
    - Clic o toque en una foto: el visor, con flechas, teclado y deslizar.
    Las fotos salen de la lista #fotos-lista (que sin JS es una cuadrícula simple).
+
+   Dos formas de dibujarla, con el mismo acomodo, mando y visor:
+   - con elementos de la página (pintorDOM, abajo): la de siempre.
+   - en un lienzo WebGL (galeria-gl.js), con ?gl en la dirección: la curva es real (cada
+     foto se dobla) y todo se dibuja en la tarjeta de video. Si el navegador no tiene WebGL,
+     se usa la otra.
    ============================================================ */
 
 const CAPAS = [
@@ -25,17 +31,14 @@ const CAPAS = [
 // un poco de variación para que el zigzag no se vea de regla (fija: igual en cada visita)
 const VAIVEN = [0, .06, -.04, .09, -.07, .03, -.09, .05];
 const FRICCION = .94;
-const EASE = 'cubic-bezier(.2,.75,.2,1)';
+export const EASE = 'cubic-bezier(.2,.75,.2,1)';
 const TOPE = 140;                // px por cuadro: el límite de velocidad, ya muy arriba
 const RAPIDO = 16;               // desde aquí empieza el efecto de velocidad
 const LIBRE = 28;                // al soltar más rápido que esto, gira libre
 const GIRO = 2800;               // ms que dura el giro libre, del arranque hasta parar
-// curvatura de los lados. Se calcula aquí y se dibuja con transformaciones 2D (traslado y
-// escala): con 3D cada cuadro es una capa aparte y en Firefox eso la trababa
-const PERSPECTIVA = 1100, FONDO = 300, U_MAX = 1.4, GIRO_Y = 32 * Math.PI / 180;
-// lo más que se acerca al centro un cuadro de la orilla: con eso se sabe cuánto hay que
-// alejarlo para que entre y salga sin que se vea
-const K_MIN = PERSPECTIVA / (PERSPECTIVA + FONDO * U_MAX * U_MAX);
+const A_30 = .7;                 // el pintor que lo pide dibuja a 30 fps en este primer tramo del giro
+// curvatura de los lados: lo de los lados se aleja hasta FONDO px (con U_MAX, la orilla)
+export const PERSPECTIVA = 1100, U_MAX = 1.4;
 // cuánto efecto de velocidad: 0 hasta RAPIDO, 1 a partir de 40 px por cuadro
 const fuerza = (v) => Math.max(0, Math.min(1, (Math.abs(v) - RAPIDO) / 24));
 // giro libre: casi parejo la primera parte, luego frena suave hasta cero
@@ -47,38 +50,103 @@ export function iniciarGaleria() {
   const tira = document.getElementById('tira');
   const items = [...document.querySelectorAll('#fotos-lista li')];
   if (!tira || !items.length) return;
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const todas = items.map((li) => {
     const img = li.querySelector('img');
     return { cat: li.dataset.cat, full: li.dataset.full, mini: img.getAttribute('src'), chica: li.dataset.chica, w: +li.dataset.w, h: +li.dataset.h, alt: img.alt };
   });
+  if (new URLSearchParams(location.search).has('gl')) {
+    import('./galeria-gl.js')
+      .then((m) => motor(tira, todas, m.pintorGL(tira) || pintorDOM(tira)))
+      .catch(() => motor(tira, todas, pintorDOM(tira)));
+  } else motor(tira, todas, pintorDOM(tira));
+}
 
-  /* ---------- las capas y sus cuadros ---------- */
+/* ============================================================
+   PINTOR CON ELEMENTOS: un botón con su imagen por cuadro, movido con transform 2D.
+   La curvatura se calcula aquí (sin 3D: en Firefox cada cuadro en 3D era una capa aparte
+   y la trababa); lo que no se puede en 2D es el trapecio, así que se compensa
+   alejando y angostando un poco más los de las orillas.
+   ============================================================ */
+function pintorDOM(tira) {
+  const FONDO = 380, GIRO_Y = 38 * Math.PI / 180;
+  return {
+    fondo: FONDO,
+    a30: true,                     // mientras gira rápido, a 30 fps: menos trabajo y parejo
+    nuevo(s) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `cuadro ${s.capa.clase}`;
+      el.style.zIndex = String(s.capa.z);
+      el.innerHTML = '<img alt="" decoding="async" draggable="false">';
+      el._s = s;
+      s.el = el; s.img = el.firstChild;
+      tira.append(el);
+    },
+    muestra(s, si) { s.el.hidden = !si; },
+    pon(s) {
+      s.el.style.width = s.w + 'px';
+      s.el.style.height = s.h + 'px';
+      s.img.src = s.src;
+      s.img.alt = s.f.alt;
+      s.el.setAttribute('aria-label', s.f.alt);
+    },
+    cambia(s) { s.img.src = s.src; },
+    prepara: (() => {
+      const listas = new Map();
+      return (src) => {
+        if (!listas.has(src)) {
+          const im = new Image();
+          im.src = src;
+          listas.set(src, im.decode().catch(() => {}));
+        }
+        return listas.get(src);
+      };
+    })(),
+    medida() {},
+    dibuja(activas, { W, e, estira, incl }) {
+      const centro = W / 2;
+      for (const c of activas) for (const s of c.fila) {
+        const xc = s.x + s.w / 2;
+        const u = Math.max(-U_MAX, Math.min(U_MAX, (xc - centro) / centro));
+        // los de los lados se alejan (se achican hacia el centro) y se ven de lado (más angostos)
+        const k = PERSPECTIVA / (PERSPECTIVA + u * u * FONDO);
+        const px = centro + (xc - centro) * k - s.w / 2, py = s.y * k - s.h / 2;
+        s.el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${(k * Math.cos(u * GIRO_Y)).toFixed(3)},${k.toFixed(3)})` +
+          (e ? ` skewX(${incl.toFixed(1)}deg) scaleX(${estira.toFixed(3)})` : '');
+      }
+    },
+    caja: (s) => s.el.getBoundingClientRect(),
+    visible: (s) => !s.el.hidden,
+    toca: (e) => e.target.closest?.('.cuadro')?._s || null,
+    teclado: (e) => e.target.closest?.('.cuadro')?._s || null,
+    foco: (s) => s.el,
+    entrada(lista) { lista.forEach((s, n) => s.el.style.setProperty('--d', Math.min(n, 18) * 45 + 'ms')); },
+  };
+}
+
+/* ============================================================
+   EL MOTOR: acomodo, mando y visor. No sabe cómo se dibuja: se lo pide al pintor.
+   ============================================================ */
+function motor(tira, todas, pinta) {
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cel = () => innerWidth <= 760;
   let fotos = todas, W = 0, H = 0, margen = 0, rapido = false;
   const capas = CAPAS.map((c) => ({ ...c, o: 0, fila: [], libres: [] }));
   let activas = capas;
-  const todos = [];
   // la foto j de una capa: las capas se reparten la fila, una y una, para no repetir a la vista
   const fotoDe = (c, j) => fotos[mod(j * activas.length + c.o, fotos.length)];
   const hueco = (c) => c.hueco[cel() ? 1 : 0];
+  // lo más que se acerca al centro un cuadro de la orilla: con eso se sabe cuánto hay que
+  // alejarlo para que entre y salga sin que se vea
+  const K_MIN = PERSPECTIVA / (PERSPECTIVA + pinta.fondo * U_MAX * U_MAX);
 
-  // las fotos que vienen se decodifican antes de que les toque, para que el cambio no se
-  // coma un cuadro
-  const listas = new Set();
-  const prepara = (src) => {
-    if (listas.has(src)) return;
-    listas.add(src);
-    const im = new Image();
-    im.src = src;
-    im.decode().catch(() => {});
-  };
+  // las fotos que vienen se preparan antes de que les toque, para que el cambio no se coma un cuadro
   const adelanta = (c) => {
     const a = c.fila[0], b = c.fila[c.fila.length - 1];
     if (!a) return;
     for (let k = 1; k <= 3; k++) for (const f of [fotoDe(c, b.j + k), fotoDe(c, a.j - k)]) {
-      prepara(f.chica);
-      if (!c.chica) prepara(f.mini);
+      pinta.prepara(f.chica);
+      if (!c.chica) pinta.prepara(f.mini);
     }
   };
   const pon = (s, j) => {
@@ -87,25 +155,17 @@ export function iniciarGaleria() {
     s.h = c.alto[cel() ? 1 : 0];
     s.w = Math.round(s.h * f.w / f.h);
     s.y = ((mod(j + c.o, 2) ? 1 : -1) * c.amp + VAIVEN[mod(j * 3 + c.o, VAIVEN.length)]) * H;
-    s.el.style.width = s.w + 'px';
-    s.el.style.height = s.h + 'px';
-    s.img.src = c.chica || rapido ? f.chica : f.mini;
-    s.img.alt = f.alt;
-    s.el.setAttribute('aria-label', f.alt);
+    s.src = c.chica || rapido ? f.chica : f.mini;
+    pinta.pon(s);
   };
-  const nuevo = (c) => {
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = `cuadro ${c.clase}`;
-    el.style.zIndex = String(c.z);
-    el.innerHTML = '<img alt="" decoding="async" draggable="false">';
-    tira.append(el);
-    const s = { el, img: el.firstChild, capa: c, x: 0, y: 0, w: 0, h: 0, j: 0, f: null };
-    todos.push(s);
+  const saca = (c, j) => {
+    let s = c.libres.pop();
+    if (!s) { s = { capa: c, x: 0, y: 0, w: 0, h: 0, j: 0, f: null, src: '' }; pinta.nuevo(s); }
+    pinta.muestra(s, true);
+    pon(s, j);
     return s;
   };
-  const saca = (c, j) => { const s = c.libres.pop() || nuevo(c); s.el.hidden = false; pon(s, j); return s; };
-  const guarda = (c, s) => { s.el.hidden = true; c.libres.push(s); };
+  const guarda = (c, s) => { pinta.muestra(s, false); c.libres.push(s); };
 
   // las dos puntas de una capa: lo que salió de la vista se guarda y lo que falta entra,
   // siempre a un hueco parejo de su vecino
@@ -122,6 +182,7 @@ export function iniciarGaleria() {
   function acomoda() {
     W = tira.clientWidth; H = tira.clientHeight;
     margen = Math.round((W / 2 + 60) / K_MIN - W / 2);
+    pinta.medida(W, H);
     // con pocas fotos (un filtro chico) se usan menos capas, primero las de adelante
     const n = fotos.length;
     activas = capas.slice(0, n >= 18 ? 3 : n >= 8 ? 2 : 1);
@@ -141,18 +202,15 @@ export function iniciarGaleria() {
   lineas.className = 'tira-lineas';
   lineas.setAttribute('aria-hidden', 'true');
   tira.append(lineas);
-  // al parar, la capa de adelante vuelve a la foto buena (ya decodificada, sin parpadeo)
+  // al parar, la capa de adelante vuelve a la foto buena (ya preparada, sin parpadeo)
   const mejora = () => {
     for (const s of capas[0].fila) {
       const f = s.f;
-      if (s.img.getAttribute('src') === f.mini) continue;
-      const im = new Image();
-      im.src = f.mini;
-      im.decode().then(() => { if (s.f === f && !rapido) s.img.src = f.mini; }).catch(() => {});
+      if (s.src === f.mini) continue;
+      pinta.prepara(f.mini).then(() => { if (s.f === f && !rapido) { s.src = f.mini; pinta.cambia(s); } });
     }
   };
   function dibuja(vel, velEfecto = vel) {
-    const centro = W / 2;
     const e = reducido ? 0 : fuerza(velEfecto);
     // se estira con la velocidad, y un poco más cuando va muy rápido
     const estira = 1 + e * .28 + Math.max(0, Math.min(1, (Math.abs(velEfecto) - 40) / 100)) * .14;
@@ -161,30 +219,30 @@ export function iniciarGaleria() {
     for (const c of activas) {
       for (const s of c.fila) s.x -= vel * c.prof;
       rellena(c);
-      for (const s of c.fila) {
-        const xc = s.x + s.w / 2;
-        const u = Math.max(-U_MAX, Math.min(U_MAX, (xc - centro) / centro));
-        // los de los lados se alejan (se achican hacia el centro) y se ven de lado (más angostos)
-        const k = PERSPECTIVA / (PERSPECTIVA + u * u * FONDO);
-        const px = centro + (xc - centro) * k - s.w / 2, py = s.y * k - s.h / 2;
-        s.el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${(k * Math.cos(u * GIRO_Y)).toFixed(3)},${k.toFixed(3)})` +
-          (e ? ` skewX(${incl.toFixed(1)}deg) scaleX(${estira.toFixed(3)})` : '');
-      }
     }
+    pinta.dibuja(activas, { W, H, e, estira, incl });
   }
 
   /* ---------- el mando: arrastre, rueda horizontal y flechas, con inercia ---------- */
   let vel = 0, arrastrando = false, ultX = 0, ultT = 0, x0 = 0, movio = 0, corriendo = false, tocado = null, libre = null;
+  let pendiente = 0, salta = false;
   const cuadro = () => {
+    let a30 = false;
     if (libre) {
       const p = (performance.now() - libre.t0) / GIRO;
       vel = p >= 1 ? 0 : libre.v0 * perfil(p);
+      a30 = pinta.a30 && p < A_30;
       if (p >= 1) libre = null;
     } else if (!arrastrando) { vel = reducido ? 0 : vel * FRICCION; if (Math.abs(vel) < .05) vel = 0; }
     vel = tope(vel);
-    if (!arrastrando) dibuja(vel);
+    if (!arrastrando) {
+      // a 30 fps se dibuja un cuadro sí y uno no, con el recorrido de los dos: misma velocidad
+      pendiente += vel;
+      salta = a30 && !salta;
+      if (!salta) { dibuja(pendiente, vel); pendiente = 0; }
+    }
     if (vel !== 0 || arrastrando) requestAnimationFrame(cuadro);
-    else { corriendo = false; dibuja(0); }
+    else { corriendo = false; dibuja(pendiente); pendiente = 0; salta = false; }
   };
   const arranca = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(cuadro); } };
   const gira = () => { if (!reducido && !libre && Math.abs(vel) > LIBRE) libre = { t0: performance.now(), v0: vel }; };
@@ -194,6 +252,13 @@ export function iniciarGaleria() {
     if (reducido) dibuja(v * 8);
     arranca();
   };
+  // el pintor pide un cuadro cuando cambia algo suyo (una foto que terminó de cargar, el hover)
+  let pedido = false;
+  pinta.conecta?.(() => {
+    if (corriendo || pedido) return;
+    pedido = true;
+    requestAnimationFrame(() => { pedido = false; if (!corriendo) dibuja(0); });
+  });
 
   tira.addEventListener('wheel', (e) => {
     const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
@@ -205,18 +270,19 @@ export function iniciarGaleria() {
   tira.addEventListener('pointerdown', (e) => {
     // agarrarla la detiene, también si va girando libre
     arrastrando = true; ultX = x0 = e.clientX; ultT = performance.now(); movio = 0; vel = 0; libre = null;
-    tocado = e.target.closest('.cuadro');
+    tocado = pinta.toca(e);
     try { tira.setPointerCapture(e.pointerId); } catch {}
     arranca();
   });
   tira.addEventListener('pointermove', (e) => {
-    if (!arrastrando) return;
+    if (!arrastrando) { if (e.pointerType === 'mouse') pinta.flota?.(e); return; }
     const dx = e.clientX - ultX;
     ultX = e.clientX; ultT = performance.now();
     movio = Math.max(movio, Math.abs(e.clientX - x0));
     vel = tope(vel * .5 - dx * .5);
     dibuja(-dx, vel);
   });
+  tira.addEventListener('pointerleave', () => pinta.flota?.(null));
   const soltar = () => {
     if (!arrastrando) return;
     arrastrando = false;
@@ -227,8 +293,12 @@ export function iniciarGaleria() {
   };
   tira.addEventListener('pointerup', soltar);
   tira.addEventListener('pointercancel', () => { tocado = null; soltar(); });
-  // con teclado: Enter sobre un cuadro lo abre
-  tira.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.cuadro')) { e.preventDefault(); abre(e.target.closest('.cuadro')); } });
+  // con teclado: Enter abre la foto (la del cuadro con foco, o la del centro)
+  tira.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const s = pinta.teclado(e, activas);
+    if (s) { e.preventDefault(); abre(s); }
+  });
   document.getElementById('tira-prev')?.addEventListener('click', () => empuja(-24));
   document.getElementById('tira-next')?.addEventListener('click', () => empuja(24));
 
@@ -251,7 +321,7 @@ export function iniciarGaleria() {
   new IntersectionObserver(([e], obs) => {
     if (!e.isIntersecting) return;
     obs.disconnect();
-    activas.flatMap((c) => c.fila).sort((a, b) => a.x - b.x).forEach((s, n) => s.el.style.setProperty('--d', Math.min(n, 18) * 45 + 'ms'));
+    pinta.entrada(activas.flatMap((c) => c.fila).sort((a, b) => a.x - b.x));
     tira.classList.add('lista');
   }, { threshold: .2 }).observe(tira);
   addEventListener('resize', () => { if (Math.abs(tira.clientWidth - W) > 40) acomoda(); }, { passive: true });
@@ -280,18 +350,16 @@ export function iniciarGaleria() {
     full.src = f.full;
     full.decode().then(() => { if (idx === n && !lb.hidden) lbImg.src = full.src; }).catch(() => {});
   }
-  function abre(el) {
-    const s = todos.find((c) => c.el === el);
-    if (!s) return;
+  function abre(s) {
     idx = Math.max(0, fotos.indexOf(s.f));
-    origen = s; volver = el;
+    origen = s; volver = pinta.foco(s);
     clearTimeout(cierre);
     lbImg.getAnimations().forEach((a) => a.cancel());
     muestra(0);
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => lb.classList.add('abierto'));
-    if (!reducido) lbImg.animate([{ transform: desde(el.getBoundingClientRect(), lbImg.getBoundingClientRect()) }, { transform: 'none' }], { duration: 500, easing: EASE });
+    if (!reducido) lbImg.animate([{ transform: desde(pinta.caja(s), lbImg.getBoundingClientRect()) }, { transform: 'none' }], { duration: 500, easing: EASE });
     document.getElementById('lb-close').focus();
   }
   function cierra() {
@@ -299,8 +367,8 @@ export function iniciarGaleria() {
     lb.classList.remove('abierto');
     document.body.style.overflow = '';
     // regresa a su cuadro si ese cuadro sigue mostrando la misma foto
-    if (!reducido && origen && !origen.el.hidden && origen.f === fotos[idx]) {
-      lbImg.animate([{ transform: 'none' }, { transform: desde(origen.el.getBoundingClientRect(), lbImg.getBoundingClientRect()) }], { duration: 380, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    if (!reducido && origen && pinta.visible(origen) && origen.f === fotos[idx]) {
+      lbImg.animate([{ transform: 'none' }, { transform: desde(pinta.caja(origen), lbImg.getBoundingClientRect()) }], { duration: 380, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
     }
     cierre = setTimeout(() => {
       lb.hidden = true;
