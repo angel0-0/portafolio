@@ -14,9 +14,10 @@
 
 const CAPAS = [
   // prof: cuánto se mueve con el arrastre (las de atrás, menos); alto: alto de la foto (pc / cel)
-  { clase: 'lejos', n: [9, 6], prof: .55, alto: [128, 100], op: .7, z: 1 },
-  { clase: 'medio', n: [8, 5], prof: .8, alto: [182, 140], op: .9, z: 2 },
-  { clase: 'cerca', n: [6, 4], prof: 1.1, alto: [240, 185], op: 1, z: 3 },
+  // chica: usa la versión de 280 px de alto (las de atrás y en medio nunca se ven más grandes)
+  { clase: 'lejos', n: [7, 5], prof: .55, alto: [128, 100], op: .7, z: 1, chica: true },
+  { clase: 'medio', n: [7, 4], prof: .8, alto: [182, 140], op: .9, z: 2, chica: true },
+  { clase: 'cerca', n: [6, 4], prof: 1.1, alto: [240, 185], op: 1, z: 3, chica: false },
 ];
 // alturas de cada cuadro dentro de su capa (fijas, para que no cambien en cada visita)
 const ALTURAS = [-.34, .22, -.08, .36, -.26, .1, -.4, .3, 0, -.18];
@@ -34,7 +35,7 @@ export function iniciarGaleria() {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const todas = items.map((li) => {
     const img = li.querySelector('img');
-    return { cat: li.dataset.cat, full: li.dataset.full, mini: img.getAttribute('src'), w: +li.dataset.w, h: +li.dataset.h, alt: img.alt };
+    return { cat: li.dataset.cat, full: li.dataset.full, mini: img.getAttribute('src'), chica: li.dataset.chica, w: +li.dataset.w, h: +li.dataset.h, alt: img.alt };
   });
 
   /* ---------- la fila de fotos (filtrada) y sus dos puntas ---------- */
@@ -63,11 +64,14 @@ export function iniciarGaleria() {
   // cambio de foto no se coma un cuadro
   const listas = new Set();
   const prepara = (f) => {
-    if (!f || listas.has(f.mini)) return;
-    listas.add(f.mini);
-    const im = new Image();
-    im.src = f.mini;
-    im.decode().catch(() => {});
+    if (!f) return;
+    for (const src of [f.chica, f.mini]) {          // no se sabe en qué capa le tocará
+      if (listas.has(src)) continue;
+      listas.add(src);
+      const im = new Image();
+      im.src = src;
+      im.decode().catch(() => {});
+    }
   };
   const adelanta = () => { for (let k = 0; k < 4; k++) { prepara(fotos[(sigue + k) % fotos.length]); prepara(fotos[(previa - 1 - k + fotos.length * 2) % fotos.length]); } };
   const pon = (s, f) => {
@@ -76,7 +80,7 @@ export function iniciarGaleria() {
     s.w = Math.round(s.h * f.w / f.h);
     s.el.style.width = s.w + 'px';
     s.el.style.height = s.h + 'px';
-    s.img.src = f.mini;
+    s.img.src = s.capa.chica ? f.chica : f.mini;
     s.img.alt = f.alt;
     s.el.setAttribute('aria-label', f.alt);
     adelanta();

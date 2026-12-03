@@ -486,6 +486,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .js .tira{
   display:block;position:relative;height:560px;width:100vw;margin:30px 0 0 calc(50% - 50vw);
   overflow:hidden;perspective:1100px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;
+  contain:strict;               /* lo que pase adentro no recalcula el resto de la página */
 }
 .js .tira:active{cursor:grabbing}
 /* los dos bordes se funden con el fondo (un degradado fijo: no cuesta nada al moverse;
@@ -506,12 +507,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .cuadro{
   position:absolute;left:0;top:50%;padding:0;border:0;background:none;border-radius:8px;cursor:pointer;
   opacity:0;transition:opacity .7s ease var(--d,0ms);
+  contain:layout paint style;
 }
 .tira.lista .cuadro{opacity:var(--op)}
 .tira.cambia .cuadro{opacity:0;transition-duration:.2s;transition-delay:0s}
 .cuadro img{
   display:block;width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none;
-  box-shadow:0 18px 40px -20px rgba(0,0,0,.9),0 0 26px -12px rgba(255,45,107,.3);
+  box-shadow:0 10px 22px -14px rgba(0,0,0,.9),0 0 14px -8px rgba(255,45,107,.3);
   transition:transform .3s ease;
 }
 .cuadro:hover img{transform:scale(1.04)}

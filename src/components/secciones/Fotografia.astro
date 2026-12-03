@@ -35,7 +35,7 @@ const galeria = await fotosGaleria();
     </div>
     <ul class="fotos-lista" id="fotos-lista">
       {galeria.map((f) => (
-        <li data-cat={f.cat} data-full={f.full} data-w={f.ancho} data-h={f.alto}>
+        <li data-cat={f.cat} data-full={f.full} data-chica={f.chica} data-w={f.ancho} data-h={f.alto}>
           <a href={f.full} target="_blank" rel="noopener"><img data-mini src={f.mini} width={f.ancho} height={f.alto} alt={tx[`alt_${f.cat}`]} loading="lazy" decoding="async"></a>
         </li>
       ))}
