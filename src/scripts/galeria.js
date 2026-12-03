@@ -14,10 +14,10 @@
    Las fotos salen de la lista #fotos-lista (que sin JS es una cuadrícula simple).
 
    Dos formas de dibujarla, con el mismo acomodo, mando y visor:
-   - con elementos de la página (pintorDOM, abajo): la de siempre.
-   - en un lienzo WebGL (galeria-gl.js), con ?gl en la dirección: la curva es real (cada
-     foto se dobla) y todo se dibuja en la tarjeta de video. Si el navegador no tiene WebGL,
-     se usa la otra.
+   - en un lienzo WebGL (galeria-gl.js): la que se usa. La curva es real (cada foto se
+     dobla) y todo se dibuja en la tarjeta de video; en Firefox fue mucho más fluida.
+   - con elementos de la página (pintorDOM, abajo): solo si el navegador no tiene WebGL,
+     o con ?dom en la dirección para comparar.
    ============================================================ */
 
 const CAPAS = [
@@ -54,7 +54,7 @@ export function iniciarGaleria() {
     const img = li.querySelector('img');
     return { cat: li.dataset.cat, full: li.dataset.full, mini: img.getAttribute('src'), chica: li.dataset.chica, w: +li.dataset.w, h: +li.dataset.h, alt: img.alt };
   });
-  if (new URLSearchParams(location.search).has('gl')) {
+  if (!new URLSearchParams(location.search).has('dom')) {
     import('./galeria-gl.js')
       .then((m) => motor(tira, todas, m.pintorGL(tira) || pintorDOM(tira)))
       .catch(() => motor(tira, todas, pintorDOM(tira)));
@@ -70,7 +70,7 @@ export function iniciarGaleria() {
 function pintorDOM(tira) {
   const FONDO = 380, GIRO_Y = 38 * Math.PI / 180;
   return {
-    fondo: FONDO,
+    fondo: () => FONDO,
     a30: true,                     // mientras gira rápido, a 30 fps: menos trabajo y parejo
     nuevo(s) {
       const el = document.createElement('button');
@@ -136,9 +136,6 @@ function motor(tira, todas, pinta) {
   // la foto j de una capa: las capas se reparten la fila, una y una, para no repetir a la vista
   const fotoDe = (c, j) => fotos[mod(j * activas.length + c.o, fotos.length)];
   const hueco = (c) => c.hueco[cel() ? 1 : 0];
-  // lo más que se acerca al centro un cuadro de la orilla: con eso se sabe cuánto hay que
-  // alejarlo para que entre y salga sin que se vea
-  const K_MIN = PERSPECTIVA / (PERSPECTIVA + pinta.fondo * U_MAX * U_MAX);
 
   // las fotos que vienen se preparan antes de que les toque, para que el cambio no se coma un cuadro
   const adelanta = (c) => {
@@ -181,7 +178,10 @@ function motor(tira, todas, pinta) {
 
   function acomoda() {
     W = tira.clientWidth; H = tira.clientHeight;
-    margen = Math.round((W / 2 + 60) / K_MIN - W / 2);
+    // lo más que se acerca al centro un cuadro de la orilla: con eso se sabe cuánto hay que
+    // alejarlo para que entre y salga sin que se vea
+    const kMin = PERSPECTIVA / (PERSPECTIVA + pinta.fondo(W) * U_MAX * U_MAX);
+    margen = Math.round((W / 2 + 60) / kMin - W / 2);
     pinta.medida(W, H);
     // con pocas fotos (un filtro chico) se usan menos capas, primero las de adelante
     const n = fotos.length;

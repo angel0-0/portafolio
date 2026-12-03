@@ -1,6 +1,5 @@
 /* ============================================================
-   GALERÍA EN WEBGL (se usa con ?gl en la dirección; el acomodo, el mando y el visor son
-   los de galeria.js)
+   GALERÍA EN WEBGL (la que se usa; el acomodo, el mando y el visor son los de galeria.js)
    Todas las fotos se dibujan en un solo lienzo, en la tarjeta de video. Cada foto es una
    tira de 24 franjas, y cada franja se aleja según qué tan a la orilla esté: la foto se
    dobla de verdad sobre la curva (la orilla de afuera queda más chica que la de adentro).
@@ -10,7 +9,9 @@
    ============================================================ */
 import { PERSPECTIVA, U_MAX } from './galeria.js';
 
-const FONDO = 420;                 // un poco más de curva que la versión con elementos
+// cuánto se alejan las orillas. En pc, la curva marcada y las orillas planas (el tope U_MAX);
+// en celular, un cilindro más abierto: con la pantalla angosta, la curva fuerte se veía tambor
+const fondoPara = (w) => (w <= 760 ? 200 : 420);
 const FRANJAS = 24;
 
 const VERTICES = `
@@ -79,7 +80,6 @@ export function pintorGL(tira) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1i(U.uTex, 0);
-  gl.uniform2f(U.uCurva, PERSPECTIVA, FONDO);
 
   /* ---------- texturas: una por foto, se suben cuando la imagen ya está decodificada ---------- */
   const textura = (fuente) => {
@@ -113,9 +113,9 @@ export function pintorGL(tira) {
   const tex = (s) => texturas.get(s.src)?.tex || texturas.get(s.f.chica)?.tex || vacia;
 
   /* ---------- medidas, proyección (para saber qué foto se toca) y dibujo ---------- */
-  let W = 0, H = 0, ultimas = [], flotando = null;
+  let W = 0, H = 0, fondo = 420, ultimas = [], flotando = null;
   const proyecta = (x, y) => {
-    const cx = W / 2, u = Math.max(-U_MAX, Math.min(U_MAX, (x - cx) / cx)), k = PERSPECTIVA / (PERSPECTIVA + u * u * FONDO);
+    const cx = W / 2, u = Math.max(-U_MAX, Math.min(U_MAX, (x - cx) / cx)), k = PERSPECTIVA / (PERSPECTIVA + u * u * fondo);
     return [cx + (x - cx) * k, H / 2 + y * k];
   };
   const cajaLocal = (s) => {
@@ -136,7 +136,7 @@ export function pintorGL(tira) {
   };
 
   return {
-    fondo: FONDO,
+    fondo: fondoPara,
     a30: false,                    // en la tarjeta de video aguanta los 60 fps
     nuevo(s) { s.zoom = 1; },
     muestra() {},
@@ -145,7 +145,8 @@ export function pintorGL(tira) {
     prepara,
     conecta(fn) { pedir = fn; },
     medida(w, h) {
-      W = w; H = h;
+      W = w; H = h; fondo = fondoPara(w);
+      gl.uniform2f(U.uCurva, PERSPECTIVA, fondo);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       lienzo.width = Math.round(w * dpr);
       lienzo.height = Math.round(h * dpr);
