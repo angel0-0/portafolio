@@ -41,6 +41,7 @@ export const textos = {
     "f_urbano": "Urbano",
     "f_ediciones": "Ediciones",
     "f_gatos": "Gatos",
+    "f_motos": "Motos",
     "gal_more": "ver más",
     "gal_less": "ver menos",
     "sis_kicker": "02 · automatización, datos & web",
@@ -90,6 +91,7 @@ export const textos = {
     "alt_urbano": "Fotografía urbana — Angel Herrera",
     "alt_retratos": "Retrato — fotografía de Angel Herrera",
     "alt_gatos": "Fotografía de gato — Angel Herrera",
+    "alt_motos": "Fotografía de motos — Angel Herrera",
     "alt_ediciones": "Edición gráfica — Angel Herrera"
   },
   "en": {
@@ -132,6 +134,7 @@ export const textos = {
     "f_urbano": "Urban",
     "f_ediciones": "Edits",
     "f_gatos": "Cats",
+    "f_motos": "Motorcycles",
     "gal_more": "see more",
     "gal_less": "see less",
     "sis_kicker": "02 · automation, data & web",
@@ -181,6 +184,7 @@ export const textos = {
     "alt_urbano": "Urban photography — Angel Herrera",
     "alt_retratos": "Portrait — photography by Angel Herrera",
     "alt_gatos": "Cat photography — Angel Herrera",
+    "alt_motos": "Motorcycle photography — Angel Herrera",
     "alt_ediciones": "Graphic edit — Angel Herrera"
   }
 } as const;

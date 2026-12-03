@@ -1,15 +1,19 @@
 // Fotos de la galería, en el orden en que salen. El archivo está en src/assets/fotos/.
 // Para agregar una: copia el .jpg ahí y agrega su línea aquí con su categoría
-// (retratos, urbano, ediciones o gatos).
-export type Categoria = 'retratos' | 'urbano' | 'ediciones' | 'gatos';
+// (retratos, urbano, ediciones, gatos o motos).
+export type Categoria = 'retratos' | 'urbano' | 'ediciones' | 'gatos' | 'motos';
 
 export const fotos: { archivo: string; cat: Categoria }[] = [
   { archivo: 'edge.jpg', cat: 'urbano' },
+  { archivo: 'moto-mirador.jpg', cat: 'motos' },
   { archivo: 'img_61901.jpg', cat: 'retratos' },
   { archivo: 'pmunal.jpg', cat: 'urbano' },
+  { archivo: 'cascos.jpg', cat: 'motos' },
   { archivo: 'pgato6.jpg', cat: 'gatos' },
   { archivo: 'pbiblioteca4.jpg', cat: 'retratos' },
+  { archivo: 'motos-atardecer.jpg', cat: 'motos' },
   { archivo: 'ptecho.jpg', cat: 'ediciones' },
+  { archivo: 'guantes.jpg', cat: 'motos' },
   { archivo: 'pgato7.jpg', cat: 'gatos' },
   { archivo: 'pbebedero.jpg', cat: 'retratos' },
   { archivo: 'pmunal2.jpg', cat: 'urbano' },
