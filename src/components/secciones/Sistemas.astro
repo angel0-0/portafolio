@@ -19,10 +19,10 @@ import Titulo from '../Titulo.astro';
       <button class="case-btn" id="case-prev" aria-label={tx.a_prev}>‹</button>
       <button class="case-btn" id="case-next" aria-label={tx.a_next}>›</button>
     </div>
-    <div class="case-grid" id="case-grid">
+    <div class="case-grid rev" id="case-grid">
       <!-- Las tarjetas salen de src/datos/proyectos.ts, en ese orden. -->
       {proyectos.map((p) => (
-        <article class="case rev">
+        <article class="case">
           <span class="num">{p.num}</span>
           <h3>{p.titulo[lang]}</h3>
           <dl>

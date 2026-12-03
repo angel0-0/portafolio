@@ -19,13 +19,18 @@ export function iniciarCarrusel() {
   const N = originales.length;
   const copias = () => originales.map((c) => {
     const k = c.cloneNode(true);
-    k.classList.remove('rev', 'vis');
+    k.classList.remove('vis');
     k.setAttribute('aria-hidden', 'true');
     k.querySelectorAll('a,button').forEach((el) => { el.tabIndex = -1; });
     return k;
   });
   copias().reverse().forEach((k) => cg.prepend(k));
   copias().forEach((k) => cg.append(k));
+  // el carrusel aparece completo de una vez (antes cada tarjeta aparecía por su cuenta y la
+  // segunda, asomada a medias en celular, parpadeaba al entrar); la cifra de todas sale junta
+  const muestra = () => cg.querySelectorAll('.case').forEach((c) => c.classList.add('vis'));
+  if (cg.classList.contains('vis')) muestra();
+  else new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); muestra(); } }, { threshold: .12 }).observe(cg);
 
   const paso = () => (cg.children[0].getBoundingClientRect().width || 300) + GAP;
   const bloque = () => paso() * N;

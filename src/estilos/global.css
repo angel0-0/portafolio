@@ -590,7 +590,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 }
 #sistemas .kanji{color:var(--oro)}
 .case-nav{display:flex;justify-content:flex-end;gap:10px;margin:16px 0 10px}
-.case-btn{width:40px;height:40px;border-radius:50%;background:none;border:1px solid rgba(201,162,39,.5);color:var(--oro);font-size:1.3rem;line-height:1;transition:all .25s}
+.case-btn{flex:none;width:40px;height:40px;border-radius:50%;background:none;border:1px solid rgba(201,162,39,.5);color:var(--oro);font-size:1.3rem;line-height:1;transition:all .25s}
 .case-btn:hover{border-color:var(--neon);color:var(--neon)}
 /* a todo lo ancho: se ven tarjetas a los dos lados y se funden con el fondo. El relleno de
    los lados alinea la primera tarjeta con el texto de la sección. */
@@ -619,7 +619,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .case dl{flex:1;display:flex;flex-direction:column}
 .case dl dt:last-of-type{margin-top:auto;padding-top:16px}
 .case{cursor:pointer}
-.case:hover{transform:scale(1.035);border-color:var(--oro)}
+@media (hover:hover){.case:hover{transform:scale(1.035);border-color:var(--oro)}}   /* en táctil, sin hover pegado */
 .case .num{
   font-family:var(--mono);font-size:.66rem;color:var(--oro);letter-spacing:.2em;
 }
