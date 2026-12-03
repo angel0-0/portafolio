@@ -306,7 +306,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* ============================================================
    SECCIÓN 1 — SOBRE MÍ (marfil + oro)
    ============================================================ */
-#sobre-mi{background:linear-gradient(180deg,#170a0e 0%,#130a09 55%,var(--negro) 100%);color:var(--marfil);padding-top:calc(var(--header-h) + 70px)}
+#sobre-mi{background:linear-gradient(180deg,#170a0e 0%,#130a09 55%,var(--negro) 100%);color:var(--marfil);padding-top:calc(var(--header-h) + 70px);padding-bottom:48px}
 #sobre-mi .kicker{color:var(--oro)}
 #sobre-mi .kanji{color:var(--oro)}
 .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center}
@@ -448,7 +448,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
    La foto, cuando la haya, va arriba como polaroid; mientras, el ícono en grande. */
 .fichas-nav{display:none}
 .js .fichas{
-  display:block;position:relative;width:min(280px,78vw);height:350px;margin:40px auto 0 !important;
+  display:block;position:relative;width:min(280px,78vw);height:350px;margin:68px auto 0 !important;
   touch-action:pan-y;-webkit-user-select:none;user-select:none;
 }
 .js .fichas .ficha{
