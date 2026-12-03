@@ -400,6 +400,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
    .acostada al principio, caminando mientras se baja, y .llego: se sienta en su lugar */
 .cat-sentada,.cat-acostada{opacity:0;transition:opacity .45s ease,transform .3s ease,filter .3s ease;pointer-events:none}
 .cat-acostada{width:110px}
+/* de acostada a caminando y de vuelta, sin fundido: si se funden se ven las dos poses encimadas
+   un instante en el mismo lugar (el destello del primer paso) */
+.rose-divider .kami-camina,.rose-divider .cat-acostada{transition:transform .3s ease,filter .3s ease}
 .rose-divider.llego .kami-camina,.rose-divider.acostada .kami-camina{opacity:0;pointer-events:none}
 .rose-divider.llego .cat-sentada,.rose-divider.acostada .cat-acostada{opacity:1;pointer-events:auto}
 .cat-walk{transition:opacity .45s ease,transform .3s ease,filter .3s ease}
