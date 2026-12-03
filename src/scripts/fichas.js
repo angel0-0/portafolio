@@ -34,8 +34,13 @@ export function iniciarFichas() {
       orden.push(orden.shift());
       f.style.transform = '';
       pinta();
-      const vuelve = f.animate([{ transform: fuera(dir) }, { transform: POSE(.97) }],
-        { duration: ms(460), easing: 'cubic-bezier(.2,.75,.2,1)' });
+      // regresa al fondo invisible y solo aparece ya detrás de la pila (antes se veía un
+      // instante a un lado, al regresar)
+      const vuelve = f.animate([
+        { transform: fuera(dir), opacity: 0 },
+        { transform: `translate(calc(var(--dx) + ${dir * 30}%), var(--dy)) rotate(var(--rot)) scale(.97)`, opacity: 0, offset: .45 },
+        { transform: POSE(.97), opacity: 1 },
+      ], { duration: ms(520), easing: 'cubic-bezier(.2,.75,.2,1)' });
       sale.cancel();
       vuelve.onfinish = () => { ocupado = false; };
     };
@@ -52,7 +57,10 @@ export function iniciarFichas() {
       { duration: ms(460), easing: 'cubic-bezier(.2,.75,.2,1)' }).onfinish = () => { ocupado = false; };
   }
 
-  document.getElementById('ficha-next')?.addEventListener('click', () => siguiente(1));
+  // con clic o flecha salen una a la izquierda y otra a la derecha; arrastrando, hacia donde se suelte
+  let lado = 1;                                        // la primera sale a la izquierda
+  const alterna = () => { lado = -lado; return lado; };
+  document.getElementById('ficha-next')?.addEventListener('click', () => siguiente(alterna()));
   document.getElementById('ficha-prev')?.addEventListener('click', anterior);
 
   /* arrastre: la ficha de arriba sigue al dedo o al ratón; si se suelta lejos, sale hacia
@@ -81,7 +89,7 @@ export function iniciarFichas() {
       siguiente(Math.sign(dx), desde);
     } else if (Math.abs(dx) < 6) {
       f.style.transform = '';
-      siguiente(1);
+      siguiente(alterna());
     } else {
       f.style.transform = '';   // regresa a su pose con la transición de CSS
     }
