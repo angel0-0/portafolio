@@ -141,6 +141,7 @@ if(kami && !REDUCED){
     kami.style.translate = `${x.toFixed(1)}px ${(-Math.abs(paso) * 5).toFixed(1)}px`;
     kami.style.rotate = `${(paso * 2.5).toFixed(2)}deg`;
     kami.style.scale = mirando === 1 ? '' : '-1 1';
+    linea.classList.toggle('llego', p >= .999);         // llegó a su lugar: se sienta
   };
   caminar();
   addEventListener('scroll', ()=>{ if(!pendienteK){ pendienteK = true; requestAnimationFrame(caminar); } }, {passive:true});
