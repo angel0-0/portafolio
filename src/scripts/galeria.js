@@ -2,31 +2,45 @@
    GALERÍA FLOTANTE (sección Fotografía)
    Tres capas de cuadros que se recorren de lado: arrastrando, con el touchpad, con
    Shift + rueda o con las flechas. La rueda vertical nunca se detiene: la página sigue.
-   - A cada lado los cuadros giran y se alejan (curvatura) y hay un desenfoque fijo.
-   - Cuando un cuadro sale por un lado entra por el otro con la siguiente foto de la fila:
-     nunca queda vacío y, capa por capa, van pasando todas.
-   - Solo al arrastrar o aventar rápido: los cuadros se estiran e inclinan hacia donde van y
-     aparecen líneas de velocidad. Despacio o normal, nada. Todo con transform y opacity: el
-     desenfoque que hubo antes trababa la galería. Con «reducir movimiento», sin inercia ni efectos.
+   - Cada capa es una tira infinita: entre una foto y la siguiente siempre hay el mismo
+     espacio, sea vertical u horizontal. Los cuadros que salen de la vista se guardan y se
+     reusan para la foto que entra por el otro lado. Suben y bajan en zigzag.
+   - A cada lado los cuadros giran y se alejan (curvatura).
+   - Aventada rápida: gira libre como una rueda de ratón de giro libre, y en menos de 3 s
+     frena sola. Rápido, los cuadros se estiran e inclinan hacia donde van, aparecen líneas
+     de velocidad y todas las capas usan la foto chica (al parar, la de adelante vuelve a la
+     buena). Despacio o normal, nada. Con «reducir movimiento», sin inercia ni efectos.
    - Clic o toque en una foto: el visor, con flechas, teclado y deslizar.
    Las fotos salen de la lista #fotos-lista (que sin JS es una cuadrícula simple).
    ============================================================ */
 
 const CAPAS = [
-  // prof: cuánto se mueve con el arrastre (las de atrás, menos); alto: alto de la foto (pc / cel)
-  // chica: usa la versión de 280 px de alto (las de atrás y en medio nunca se ven más grandes)
-  { clase: 'lejos', n: [7, 5], prof: .55, alto: [128, 100], op: .7, z: 1, chica: true },
-  { clase: 'medio', n: [7, 4], prof: .8, alto: [182, 140], op: .9, z: 2, chica: true },
-  { clase: 'cerca', n: [6, 4], prof: 1.1, alto: [240, 185], op: 1, z: 3, chica: false },
+  // de adelante hacia atrás. prof: cuánto se mueve con el arrastre (las de atrás, menos);
+  // alto: alto de la foto y hueco: espacio entre fotos (pc / cel); amp: cuánto sube y baja
+  // el zigzag, en fracción del alto de la galería; chica: usa siempre la versión de 280 px
+  { clase: 'cerca', prof: 1.1, alto: [240, 185], hueco: [56, 40], amp: .17, z: 3, chica: false },
+  { clase: 'medio', prof: .8, alto: [182, 140], hueco: [64, 46], amp: .24, z: 2, chica: true },
+  { clase: 'lejos', prof: .55, alto: [128, 100], hueco: [84, 58], amp: .28, z: 1, chica: true },
 ];
-// alturas de cada cuadro dentro de su capa (fijas, para que no cambien en cada visita)
-const ALTURAS = [-.34, .22, -.08, .36, -.26, .1, -.4, .3, 0, -.18];
+// un poco de variación para que el zigzag no se vea de regla (fija: igual en cada visita)
+const VAIVEN = [0, .06, -.04, .09, -.07, .03, -.09, .05];
 const FRICCION = .94;
 const EASE = 'cubic-bezier(.2,.75,.2,1)';
-const TOPE = 55;                 // px por cuadro: más rápido no se ve mejor y cambia muchas fotos de golpe
+const TOPE = 140;                // px por cuadro: el límite de velocidad, ya muy arriba
 const RAPIDO = 16;               // desde aquí empieza el efecto de velocidad
+const LIBRE = 28;                // al soltar más rápido que esto, gira libre
+const GIRO = 2800;               // ms que dura el giro libre, del arranque hasta parar
+// curvatura de los lados (la perspectiva sale del CSS de .tira)
+const PERSPECTIVA = 1100, FONDO = 300, U_MAX = 1.4;
+// lo más que se acerca al centro un cuadro de la orilla: con eso se sabe cuánto hay que
+// alejarlo para que entre y salga sin que se vea
+const K_MIN = PERSPECTIVA / (PERSPECTIVA + FONDO * U_MAX * U_MAX);
 // cuánto efecto de velocidad: 0 hasta RAPIDO, 1 a partir de 40 px por cuadro
 const fuerza = (v) => Math.max(0, Math.min(1, (Math.abs(v) - RAPIDO) / 24));
+// giro libre: casi parejo la primera parte, luego frena suave hasta cero
+const perfil = (p) => (p < .4 ? 1 - .08 * p / .4 : .92 * (1 - (p - .4) / .6) ** 2);
+const mod = (a, n) => ((a % n) + n) % n;
+const tope = (v) => Math.max(-TOPE, Math.min(TOPE, v));
 
 export function iniciarGaleria() {
   const tira = document.getElementById('tira');
@@ -38,73 +52,87 @@ export function iniciarGaleria() {
     return { cat: li.dataset.cat, full: li.dataset.full, mini: img.getAttribute('src'), chica: li.dataset.chica, w: +li.dataset.w, h: +li.dataset.h, alt: img.alt };
   });
 
-  /* ---------- la fila de fotos (filtrada) y sus dos puntas ---------- */
-  let fotos = todas, sigue = 0, previa = 0;
-  const siguiente = () => { const f = fotos[sigue]; sigue = (sigue + 1) % fotos.length; return f; };
-  const anterior = () => { previa = (previa - 1 + fotos.length) % fotos.length; return fotos[previa]; };
-
-  /* ---------- los cuadros ---------- */
+  /* ---------- las capas y sus cuadros ---------- */
   const cel = () => innerWidth <= 760;
-  let W = tira.clientWidth, H = tira.clientHeight, margen = 320, largo = W + 2 * margen;
-  const cuadros = [];
-  CAPAS.forEach((c, k) => {
-    for (let i = 0; i < c.n[cel() ? 1 : 0]; i++) {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = `cuadro ${c.clase}`;
-      el.style.zIndex = String(c.z);
-      el.style.setProperty('--op', c.op);
-      el.innerHTML = '<img alt="" decoding="async" draggable="false">';
-      tira.append(el);
-      cuadros.push({ el, img: el.firstChild, capa: c, k, i, x: 0, y: 0, w: 0, h: 0, f: null });
-    }
-  });
+  let fotos = todas, W = 0, H = 0, margen = 0, rapido = false;
+  const capas = CAPAS.map((c) => ({ ...c, o: 0, fila: [], libres: [] }));
+  let activas = capas;
+  const todos = [];
+  // la foto j de una capa: las capas se reparten la fila, una y una, para no repetir a la vista
+  const fotoDe = (c, j) => fotos[mod(j * activas.length + c.o, fotos.length)];
+  const hueco = (c) => c.hueco[cel() ? 1 : 0];
 
-  // las miniaturas que vienen en la fila se decodifican antes de que les toque, para que el
-  // cambio de foto no se coma un cuadro
+  // las fotos que vienen se decodifican antes de que les toque, para que el cambio no se
+  // coma un cuadro
   const listas = new Set();
-  const prepara = (f) => {
-    if (!f) return;
-    for (const src of [f.chica, f.mini]) {          // no se sabe en qué capa le tocará
-      if (listas.has(src)) continue;
-      listas.add(src);
-      const im = new Image();
-      im.src = src;
-      im.decode().catch(() => {});
+  const prepara = (src) => {
+    if (listas.has(src)) return;
+    listas.add(src);
+    const im = new Image();
+    im.src = src;
+    im.decode().catch(() => {});
+  };
+  const adelanta = (c) => {
+    const a = c.fila[0], b = c.fila[c.fila.length - 1];
+    if (!a) return;
+    for (let k = 1; k <= 3; k++) for (const f of [fotoDe(c, b.j + k), fotoDe(c, a.j - k)]) {
+      prepara(f.chica);
+      if (!c.chica) prepara(f.mini);
     }
   };
-  const adelanta = () => { for (let k = 0; k < 4; k++) { prepara(fotos[(sigue + k) % fotos.length]); prepara(fotos[(previa - 1 - k + fotos.length * 2) % fotos.length]); } };
-  const pon = (s, f) => {
-    s.f = f;
-    s.h = s.capa.alto[cel() ? 1 : 0];
+  const pon = (s, j) => {
+    const c = s.capa, f = fotoDe(c, j);
+    s.j = j; s.f = f;
+    s.h = c.alto[cel() ? 1 : 0];
     s.w = Math.round(s.h * f.w / f.h);
+    s.y = ((mod(j + c.o, 2) ? 1 : -1) * c.amp + VAIVEN[mod(j * 3 + c.o, VAIVEN.length)]) * H;
     s.el.style.width = s.w + 'px';
     s.el.style.height = s.h + 'px';
-    s.img.src = s.capa.chica ? f.chica : f.mini;
+    s.img.src = c.chica || rapido ? f.chica : f.mini;
     s.img.alt = f.alt;
     s.el.setAttribute('aria-label', f.alt);
-    adelanta();
   };
+  const nuevo = (c) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = `cuadro ${c.clase}`;
+    el.style.zIndex = String(c.z);
+    el.innerHTML = '<img alt="" decoding="async" draggable="false">';
+    tira.append(el);
+    const s = { el, img: el.firstChild, capa: c, x: 0, y: 0, w: 0, h: 0, j: 0, f: null };
+    todos.push(s);
+    return s;
+  };
+  const saca = (c, j) => { const s = c.libres.pop() || nuevo(c); s.el.hidden = false; pon(s, j); return s; };
+  const guarda = (c, s) => { s.el.hidden = true; c.libres.push(s); };
 
-  // reparte cada capa parejo a lo ancho y le da fotos de la fila, de izquierda a derecha
+  // las dos puntas de una capa: lo que salió de la vista se guarda y lo que falta entra,
+  // siempre a un hueco parejo de su vecino
+  function rellena(c) {
+    const fila = c.fila, g = hueco(c);
+    while (fila.length > 1 && fila[0].x + fila[0].w < -margen) guarda(c, fila.shift());
+    while (fila.length > 1 && fila[fila.length - 1].x > W + margen) guarda(c, fila.pop());
+    let u = fila[fila.length - 1], p = fila[0], nuevos = false;
+    while (u.x + u.w + g < W + margen) { const s = saca(c, u.j + 1); s.x = u.x + u.w + g; fila.push(s); u = s; nuevos = true; }
+    while (p.x - g > -margen) { const s = saca(c, p.j - 1); s.x = p.x - g - s.w; fila.unshift(s); p = s; nuevos = true; }
+    if (nuevos) adelanta(c);
+  }
+
   function acomoda() {
-    W = tira.clientWidth; H = tira.clientHeight; largo = W + 2 * margen;
-    sigue = 0;
-    // con pocas fotos (un filtro chico) se usan menos cuadros, primero los de adelante,
-    // para no repetir fotos a la vista
-    const activos = [...cuadros].sort((a, b) => b.capa.z - a.capa.z).slice(0, Math.min(cuadros.length, fotos.length));
-    cuadros.forEach((s) => { s.el.hidden = !activos.includes(s); });
-    for (const c of CAPAS) {
-      const deCapa = activos.filter((s) => s.capa === c);
-      const paso = largo / Math.max(1, deCapa.length);
-      deCapa.forEach((s, n) => {
-        // un cuadro por franja, en un punto fijo dentro de ella (las capas no quedan alineadas)
-        s.x = -margen + (n + .1 + .6 * (((n * 7 + CAPAS.indexOf(c) * 3) % 10) / 10)) * paso;
-        s.y = ALTURAS[(s.i + CAPAS.indexOf(c) * 3) % ALTURAS.length] * H * .78;
-      });
-    }
-    [...activos].sort((a, b) => a.x - b.x).forEach((s) => pon(s, siguiente()));
-    previa = 0;
+    W = tira.clientWidth; H = tira.clientHeight;
+    margen = Math.round((W / 2 + 60) / K_MIN - W / 2);
+    // con pocas fotos (un filtro chico) se usan menos capas, primero las de adelante
+    const n = fotos.length;
+    activas = capas.slice(0, n >= 18 ? 3 : n >= 8 ? 2 : 1);
+    capas.forEach((c) => { c.fila.forEach((s) => guarda(c, s)); c.fila = []; });
+    activas.forEach((c, o) => {
+      c.o = o;
+      // cada capa arranca en otro punto, para que no queden alineadas
+      const s = saca(c, 0);
+      s.x = W * (.04 + .13 * o);
+      c.fila.push(s);
+      rellena(c);
+    });
     dibuja(0);
   }
 
@@ -112,45 +140,67 @@ export function iniciarGaleria() {
   lineas.className = 'tira-lineas';
   lineas.setAttribute('aria-hidden', 'true');
   tira.append(lineas);
-  let rapido = false;
+  // al parar, la capa de adelante vuelve a la foto buena (ya decodificada, sin parpadeo)
+  const mejora = () => {
+    for (const s of capas[0].fila) {
+      const f = s.f;
+      if (s.img.getAttribute('src') === f.mini) continue;
+      const im = new Image();
+      im.src = f.mini;
+      im.decode().then(() => { if (s.f === f && !rapido) s.img.src = f.mini; }).catch(() => {});
+    }
+  };
   function dibuja(vel, velEfecto = vel) {
     const centro = W / 2;
     const e = reducido ? 0 : fuerza(velEfecto);
-    const estira = 1 + e * .28, incl = -Math.sign(vel) * e * 9;
-    if ((e > 0) !== rapido) { rapido = e > 0; tira.classList.toggle('rapido', rapido); }
-    for (const s of cuadros) {
-      if (s.el.hidden) continue;
-      s.x -= vel * s.capa.prof;
-      // sale por un lado, entra por el otro con otra foto (siempre fuera de la vista)
-      if (s.x < -margen - s.w) { s.x += largo + s.w; pon(s, siguiente()); }
-      else if (s.x > W + margen) { s.x -= largo + s.w; pon(s, anterior()); }
-      const u = Math.max(-1.4, Math.min(1.4, (s.x + s.w / 2 - centro) / centro));
-      const z = -(u * u) * 300;          // los de los lados se alejan
-      s.el.style.transform = `translate3d(${s.x.toFixed(1)}px,${(s.y - s.h / 2).toFixed(1)}px,${z.toFixed(0)}px) rotateY(${(u * 32).toFixed(1)}deg)` +
-        (e ? ` skewX(${incl.toFixed(1)}deg) scaleX(${estira.toFixed(3)})` : '');
+    // se estira con la velocidad, y un poco más cuando va muy rápido
+    const estira = 1 + e * .28 + Math.max(0, Math.min(1, (Math.abs(velEfecto) - 40) / 100)) * .14;
+    const incl = -Math.sign(vel) * e * 9;
+    if ((e > 0) !== rapido) { rapido = e > 0; tira.classList.toggle('rapido', rapido); if (!rapido) mejora(); }
+    for (const c of activas) {
+      for (const s of c.fila) s.x -= vel * c.prof;
+      rellena(c);
+      for (const s of c.fila) {
+        const u = Math.max(-U_MAX, Math.min(U_MAX, (s.x + s.w / 2 - centro) / centro));
+        const z = -(u * u) * FONDO;          // los de los lados se alejan
+        s.el.style.transform = `translate3d(${s.x.toFixed(1)}px,${(s.y - s.h / 2).toFixed(1)}px,${z.toFixed(0)}px) rotateY(${(u * 32).toFixed(1)}deg)` +
+          (e ? ` skewX(${incl.toFixed(1)}deg) scaleX(${estira.toFixed(3)})` : '');
+      }
     }
   }
 
   /* ---------- el mando: arrastre, rueda horizontal y flechas, con inercia ---------- */
-  let vel = 0, arrastrando = false, ultX = 0, x0 = 0, movio = 0, corriendo = false, tocado = null;
+  let vel = 0, arrastrando = false, ultX = 0, ultT = 0, x0 = 0, movio = 0, corriendo = false, tocado = null, libre = null;
   const cuadro = () => {
-    if (!arrastrando) { vel = reducido ? 0 : vel * FRICCION; if (Math.abs(vel) < .05) vel = 0; }
-    vel = Math.max(-TOPE, Math.min(TOPE, vel));
+    if (libre) {
+      const p = (performance.now() - libre.t0) / GIRO;
+      vel = p >= 1 ? 0 : libre.v0 * perfil(p);
+      if (p >= 1) libre = null;
+    } else if (!arrastrando) { vel = reducido ? 0 : vel * FRICCION; if (Math.abs(vel) < .05) vel = 0; }
+    vel = tope(vel);
     if (!arrastrando) dibuja(vel);
     if (vel !== 0 || arrastrando) requestAnimationFrame(cuadro);
     else { corriendo = false; dibuja(0); }
   };
   const arranca = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(cuadro); } };
-  const empuja = (v) => { vel += v; if (reducido) dibuja(v * 8); arranca(); };
+  const gira = () => { if (!reducido && !libre && Math.abs(vel) > LIBRE) libre = { t0: performance.now(), v0: vel }; };
+  const empuja = (v) => {
+    if (libre) libre.v0 = tope(libre.v0 + v);   // otra pasada mientras gira: lo acelera o lo frena
+    else vel += v;
+    if (reducido) dibuja(v * 8);
+    arranca();
+  };
 
   tira.addEventListener('wheel', (e) => {
     const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
     if (!dx) return;                 // rueda vertical: la página sigue bajando
     e.preventDefault();
     empuja(dx * .09);
+    if (Math.abs(vel) > LIBRE * 1.5) gira();
   }, { passive: false });
   tira.addEventListener('pointerdown', (e) => {
-    arrastrando = true; ultX = x0 = e.clientX; movio = 0; vel = 0;
+    // agarrarla la detiene, también si va girando libre
+    arrastrando = true; ultX = x0 = e.clientX; ultT = performance.now(); movio = 0; vel = 0; libre = null;
     tocado = e.target.closest('.cuadro');
     try { tira.setPointerCapture(e.pointerId); } catch {}
     arranca();
@@ -158,15 +208,17 @@ export function iniciarGaleria() {
   tira.addEventListener('pointermove', (e) => {
     if (!arrastrando) return;
     const dx = e.clientX - ultX;
-    ultX = e.clientX;
+    ultX = e.clientX; ultT = performance.now();
     movio = Math.max(movio, Math.abs(e.clientX - x0));
-    vel = Math.max(-TOPE, Math.min(TOPE, vel * .5 - dx * .5));
+    vel = tope(vel * .5 - dx * .5);
     dibuja(-dx, vel);
   });
   const soltar = () => {
     if (!arrastrando) return;
     arrastrando = false;
+    if (performance.now() - ultT > 90) vel = 0;   // se detuvo antes de soltar: no sale aventada
     if (movio < 6 && tocado) { vel = 0; abre(tocado); }
+    gira();
     arranca();
   };
   tira.addEventListener('pointerup', soltar);
@@ -184,6 +236,7 @@ export function iniciarGaleria() {
     tira.classList.add('cambia');
     setTimeout(() => {
       fotos = cat === 'todo' ? todas : todas.filter((f) => f.cat === cat);
+      vel = 0; libre = null;
       acomoda();
       tira.classList.remove('cambia');
     }, reducido ? 0 : 220);
@@ -194,10 +247,10 @@ export function iniciarGaleria() {
   new IntersectionObserver(([e], obs) => {
     if (!e.isIntersecting) return;
     obs.disconnect();
-    [...cuadros].sort((a, b) => a.x - b.x).forEach((s, n) => s.el.style.setProperty('--d', Math.min(n, 18) * 45 + 'ms'));
+    activas.flatMap((c) => c.fila).sort((a, b) => a.x - b.x).forEach((s, n) => s.el.style.setProperty('--d', Math.min(n, 18) * 45 + 'ms'));
     tira.classList.add('lista');
   }, { threshold: .2 }).observe(tira);
-  addEventListener('resize', () => { const antes = W; W = tira.clientWidth; if (Math.abs(W - antes) > 40) acomoda(); }, { passive: true });
+  addEventListener('resize', () => { if (Math.abs(tira.clientWidth - W) > 40) acomoda(); }, { passive: true });
 
   /* ============================================================
      VISOR: crece desde el cuadro, flechas, teclado y deslizar
@@ -224,7 +277,7 @@ export function iniciarGaleria() {
     full.decode().then(() => { if (idx === n && !lb.hidden) lbImg.src = full.src; }).catch(() => {});
   }
   function abre(el) {
-    const s = cuadros.find((c) => c.el === el);
+    const s = todos.find((c) => c.el === el);
     if (!s) return;
     idx = Math.max(0, fotos.indexOf(s.f));
     origen = s; volver = el;
@@ -242,7 +295,7 @@ export function iniciarGaleria() {
     lb.classList.remove('abierto');
     document.body.style.overflow = '';
     // regresa a su cuadro si ese cuadro sigue mostrando la misma foto
-    if (!reducido && origen && origen.f === fotos[idx]) {
+    if (!reducido && origen && !origen.el.hidden && origen.f === fotos[idx]) {
       lbImg.animate([{ transform: 'none' }, { transform: desde(origen.el.getBoundingClientRect(), lbImg.getBoundingClientRect()) }], { duration: 380, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
     }
     cierre = setTimeout(() => {
