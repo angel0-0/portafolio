@@ -21,7 +21,7 @@ export type Proyecto = {
 // Sitios web hechos para negocios (tarjeta «Sitios web para negocios»).
 // Para agregar uno, súmalo aquí: la lista y la cifra de la tarjeta se actualizan solas.
 const sitios = [
-  { nombre: 'Maquinados Industriales Herrera', url: 'https://herrera-maquinados-web.angel-herr-808.workers.dev' },
+  { nombre: 'Maquinados Industriales Herrera', url: 'https://maquinadosherrera.com' },
   { nombre: 'Kuroi Branding Studio', url: 'https://kuroi-design-web.angel-herr-808.workers.dev' },
   { nombre: 'ITAMA', url: 'https://itama.mx' },
 ];
