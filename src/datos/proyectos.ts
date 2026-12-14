@@ -256,8 +256,8 @@ export const proyectos: Proyecto[] = [
       {
         "etiqueta": "lbl_hice",
         "texto": {
-          "es": "Conocimos la empresa por dentro y conectamos con profesionales de HPE y de la industria tecnológica.",
-          "en": "We got to know the company from the inside and connected with professionals from HPE and the tech industry."
+          "es": "Volvimos a presentar el proyecto, esta vez ante directivos de HPE; tomamos un taller de Scrum y participamos en otras actividades dentro de la empresa, conociéndola por dentro y conectando con profesionales de HPE y de la industria tecnológica.",
+          "en": "We presented the project again, this time to HPE executives; took a Scrum workshop and joined other activities inside the company, getting to know it from the inside and connecting with professionals from HPE and the tech industry."
         }
       }
     ],
