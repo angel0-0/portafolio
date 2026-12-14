@@ -163,38 +163,6 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
-    // Datos de su reconocimiento en LinkedIn (expedido por la Universidad Tecmilenio, oct 2026)
-    "num": "LOGRO_★",
-    "titulo": {
-      "es": "HPE Day 2026 - Guadalajara",
-      "en": "HPE Day 2026 - Guadalajara"
-    },
-    "apartados": [
-      {
-        "etiqueta": "lbl_que_es",
-        "texto": {
-          "es": "Tras quedar finalistas en el reto AI for Account Intelligence de HPE (Innovation Meetup 2026, Cancún), HPE nos invitó a sus instalaciones en Guadalajara en agosto.",
-          "en": "After reaching the finals of HPE's AI for Account Intelligence challenge (Innovation Meetup 2026, Cancún), HPE invited us to its Guadalajara facilities in August."
-        }
-      },
-      {
-        "etiqueta": "lbl_hice",
-        "texto": {
-          "es": "Conocimos la empresa por dentro y conectamos con profesionales de HPE y de la industria tecnológica.",
-          "en": "We got to know the company from the inside and connected with professionals from HPE and the tech industry."
-        }
-      }
-    ],
-    "cifra": {
-      "es": "Finalista",
-      "en": "Finalist"
-    },
-    "detalle": {
-      "es": "reconocimiento de la Universidad Tecmilenio · oct 2026",
-      "en": "recognition from Universidad Tecmilenio · Oct 2026"
-    }
-  },
-  {
     "num": "LOGRO_★",
     "titulo": {
       "es": "Innovation Meetup 2026 - Cancún",
@@ -268,6 +236,38 @@ export const proyectos: Proyecto[] = [
         "es": "Ver documentación del Innovation Meetup 2025",
         "en": "See the Innovation Meetup 2025 documentation"
       }
+    }
+  },
+  {
+    // Datos de su reconocimiento en LinkedIn (expedido por la Universidad Tecmilenio, oct 2026)
+    "num": "LOGRO_★",
+    "titulo": {
+      "es": "HPE Day 2026 - Guadalajara",
+      "en": "HPE Day 2026 - Guadalajara"
+    },
+    "apartados": [
+      {
+        "etiqueta": "lbl_que_es",
+        "texto": {
+          "es": "Tras quedar finalistas en el reto AI for Account Intelligence de HPE (Innovation Meetup 2026, Cancún), HPE nos invitó a sus instalaciones en Guadalajara en agosto.",
+          "en": "After reaching the finals of HPE's AI for Account Intelligence challenge (Innovation Meetup 2026, Cancún), HPE invited us to its Guadalajara facilities in August."
+        }
+      },
+      {
+        "etiqueta": "lbl_hice",
+        "texto": {
+          "es": "Conocimos la empresa por dentro y conectamos con profesionales de HPE y de la industria tecnológica.",
+          "en": "We got to know the company from the inside and connected with professionals from HPE and the tech industry."
+        }
+      }
+    ],
+    "cifra": {
+      "es": "Finalista",
+      "en": "Finalist"
+    },
+    "detalle": {
+      "es": "reconocimiento de la Universidad Tecmilenio · oct 2026",
+      "en": "recognition from Universidad Tecmilenio · Oct 2026"
     }
   },
   {
