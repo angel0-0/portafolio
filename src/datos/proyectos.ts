@@ -163,35 +163,35 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
-    // PENDIENTE: Angel pasa los datos (fecha, qué fue, su rol, resultado y liga de evidencia)
+    // Datos de su reconocimiento en LinkedIn (expedido por la Universidad Tecmilenio, oct 2026)
     "num": "LOGRO_★",
     "titulo": {
-      "es": "HPE Day [año por confirmar] - Guadalajara",
-      "en": "HPE Day [year TBC] - Guadalajara"
+      "es": "HPE Day 2026 - Guadalajara",
+      "en": "HPE Day 2026 - Guadalajara"
     },
     "apartados": [
       {
-        "etiqueta": "lbl_reto",
+        "etiqueta": "lbl_que_es",
         "texto": {
-          "es": "[Por confirmar: qué fue el evento y el reto]",
-          "en": "[TBC: what the event and the challenge were]"
+          "es": "Tras quedar finalistas en el reto AI for Account Intelligence de HPE (Innovation Meetup 2026, Cancún), HPE nos invitó a sus instalaciones en Guadalajara en agosto.",
+          "en": "After reaching the finals of HPE's AI for Account Intelligence challenge (Innovation Meetup 2026, Cancún), HPE invited us to its Guadalajara facilities in August."
         }
       },
       {
-        "etiqueta": "lbl_rol",
+        "etiqueta": "lbl_hice",
         "texto": {
-          "es": "[Por confirmar: qué hice yo]",
-          "en": "[TBC: what I did]"
+          "es": "Conocimos la empresa por dentro y conectamos con profesionales de HPE y de la industria tecnológica.",
+          "en": "We got to know the company from the inside and connected with professionals from HPE and the tech industry."
         }
       }
     ],
     "cifra": {
-      "es": "[Resultado]",
-      "en": "[Result]"
+      "es": "Finalista",
+      "en": "Finalist"
     },
     "detalle": {
-      "es": "[por confirmar]",
-      "en": "[to be confirmed]"
+      "es": "reconocimiento de la Universidad Tecmilenio · oct 2026",
+      "en": "recognition from Universidad Tecmilenio · Oct 2026"
     }
   },
   {
