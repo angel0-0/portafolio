@@ -338,17 +338,27 @@ function motor(tira, todas, pinta) {
     if (h > innerHeight * .82) { h = innerHeight * .82; w = h * r; }
     return { w, h };
   }
+  // Al pasar de foto, la medida nueva y la foto nueva se ponen juntas, ya decodificada: si la
+  // medida cambiaba antes de que llegara la foto, la anterior se veía estirada un instante.
   function muestra(dir) {
-    const f = fotos[idx], n = idx, { w, h } = medida(f);
-    lbImg.style.width = w + 'px';
-    lbImg.style.height = h + 'px';
-    lbImg.src = f.mini;                  // la miniatura ya está en caché: se ve al instante
-    lbImg.alt = f.alt;
+    const f = fotos[idx], n = idx;
     lbCount.textContent = (idx + 1) + ' / ' + fotos.length;
-    if (dir && !reducido) lbImg.animate([{ opacity: 0, transform: `translateX(${dir * 46}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE });
-    const full = new Image();
-    full.src = f.full;
-    full.decode().then(() => { if (idx === n && !lb.hidden) lbImg.src = full.src; }).catch(() => {});
+    const pon = () => {
+      if (idx !== n) return;               // ya se pasó a otra
+      const { w, h } = medida(f);
+      lbImg.src = f.mini;
+      lbImg.alt = f.alt;
+      lbImg.style.width = w + 'px';
+      lbImg.style.height = h + 'px';
+      if (dir && !reducido) lbImg.animate([{ opacity: 0, transform: `translateX(${dir * 46}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE });
+      const full = new Image();
+      full.src = f.full;
+      full.decode().then(() => { if (idx === n && !lb.hidden) lbImg.src = full.src; }).catch(() => {});
+    };
+    if (!dir) return pon();                // al abrir: la miniatura ya está en pantalla
+    const mini = new Image();
+    mini.src = f.mini;
+    mini.decode().then(pon, pon);
   }
   function abre(s) {
     idx = Math.max(0, fotos.indexOf(s.f));

@@ -37,11 +37,14 @@ export function iniciarCarrusel() {
   requestAnimationFrame(() => { cg.scrollLeft = bloque(); });
 
   let espera = null, arrastrando = false;
+  // El salto usa un margen de media tarjeta: en celular el ancho de tarjeta sale con decimales
+  // (78vw) y el imán la deja medio píxel antes o después del borde exacto; sin margen, el salto
+  // y el imán se regresaban uno al otro cada 90 ms y la tarjeta se quedaba temblando.
   const normaliza = () => {
     if (arrastrando) return;
-    const b = bloque(), sl = cg.scrollLeft;
-    if (sl < b) cg.scrollLeft = sl + b;
-    else if (sl >= 2 * b) cg.scrollLeft = sl - b;
+    const b = bloque(), m = paso() / 2, sl = cg.scrollLeft;
+    if (sl < b - m) cg.scrollLeft = sl + b;
+    else if (sl >= 2 * b - m) cg.scrollLeft = sl - b;
   };
   const programa = () => { clearTimeout(espera); espera = setTimeout(normaliza, 90); };
   cg.addEventListener('scroll', programa, { passive: true });

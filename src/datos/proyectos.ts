@@ -50,8 +50,8 @@ export const proyectos: Proyecto[] = [
       }
     ],
     "cifra": {
-      "es": "9 módulos",
-      "en": "9 modules"
+      "es": "11 módulos",
+      "en": "11 modules"
     },
     "detalle": {
       "es": "funcionando · previsto para ~160 usuarios y ~100 contratistas externos",
@@ -61,32 +61,36 @@ export const proyectos: Proyecto[] = [
   {
     "num": "EN_CURSO_02",
     "titulo": {
-      "es": "BissMan · app para administrar negocios",
-      "en": "BissMan · business management app"
+      "es": "Sitios web para negocios",
+      "en": "Websites for businesses"
     },
     "apartados": [
       {
         "etiqueta": "lbl_que_es",
         "texto": {
-          "es": "App de administración marca blanca para negocios pequeños y medianos: venta, inventario, deudas, consignación y reportes. Un proyecto de WingFit, hecho con Flutter y Firebase.",
-          "en": "White-label management app for small and medium businesses: sales, inventory, debts, consignment and reports. A WingFit project, built with Flutter and Firebase."
+          "es": "Sitios y landing pages que terminan en una conversación por WhatsApp. Por WingFit, hechos con Astro y GSAP.",
+          "en": "Websites and landing pages that end in a WhatsApp conversation. Under WingFit, built with Astro and GSAP."
         }
+      },
+      {
+        "etiqueta": "lbl_sitios",
+        "lista": sitios
       },
       {
         "etiqueta": "lbl_hago",
         "texto": {
-          "es": "Diseño el producto, levanto los requerimientos con cada negocio, defino los flujos de usuario y coordino el desarrollo, apoyado en herramientas de IA.",
-          "en": "I design the product, gather requirements with each business, define the user flows and coordinate development, supported by AI tools."
+          "es": "Levanto el contenido y la retroalimentación con cada cliente, tomo las decisiones de diseño y pruebo en distintos navegadores, medidas y celulares; los construyo apoyado en herramientas de IA.",
+          "en": "I gather content and feedback with each client, make the design decisions and test across browsers, screen sizes and phones; I build them with the help of AI tools."
         }
       }
     ],
     "cifra": {
-      "es": "2 negocios",
-      "en": "2 businesses"
+      "es": `${sitios.length} sitios`,
+      "en": `${sitios.length} sites`
     },
     "detalle": {
-      "es": "piloto ya la usan, cada uno con su marca, catálogo y base de datos",
-      "en": "already piloting it, each with its own branding, catalog and database"
+      "es": "con publicación automática desde GitHub",
+      "en": "deployed automatically from GitHub"
     }
   },
   {
@@ -130,36 +134,64 @@ export const proyectos: Proyecto[] = [
   {
     "num": "EN_CURSO_04",
     "titulo": {
-      "es": "Sitios web para negocios",
-      "en": "Websites for businesses"
+      "es": "BissMan · app para administrar negocios",
+      "en": "BissMan · business management app"
     },
     "apartados": [
       {
         "etiqueta": "lbl_que_es",
         "texto": {
-          "es": "Sitios y landing pages que terminan en una conversación por WhatsApp. Por WingFit, hechos con Astro y GSAP.",
-          "en": "Websites and landing pages that end in a WhatsApp conversation. Under WingFit, built with Astro and GSAP."
+          "es": "App de administración marca blanca para negocios pequeños y medianos: venta, inventario, deudas, consignación y reportes. Un proyecto de WingFit, hecho con Flutter y Firebase.",
+          "en": "White-label management app for small and medium businesses: sales, inventory, debts, consignment and reports. A WingFit project, built with Flutter and Firebase."
         }
-      },
-      {
-        "etiqueta": "lbl_sitios",
-        "lista": sitios
       },
       {
         "etiqueta": "lbl_hago",
         "texto": {
-          "es": "Levanto el contenido y la retroalimentación con cada cliente, tomo las decisiones de diseño y pruebo en distintos navegadores, medidas y celulares; los construyo apoyado en herramientas de IA.",
-          "en": "I gather content and feedback with each client, make the design decisions and test across browsers, screen sizes and phones; I build them with the help of AI tools."
+          "es": "Diseño el producto, levanto los requerimientos con cada negocio, defino los flujos de usuario y coordino el desarrollo, apoyado en herramientas de IA.",
+          "en": "I design the product, gather requirements with each business, define the user flows and coordinate development, supported by AI tools."
         }
       }
     ],
     "cifra": {
-      "es": `${sitios.length} sitios`,
-      "en": `${sitios.length} sites`
+      "es": "2 negocios",
+      "en": "2 businesses"
     },
     "detalle": {
-      "es": "con publicación automática desde GitHub",
-      "en": "deployed automatically from GitHub"
+      "es": "piloto ya la usan, cada uno con su marca, catálogo y base de datos",
+      "en": "already piloting it, each with its own branding, catalog and database"
+    }
+  },
+  {
+    // PENDIENTE: Angel pasa los datos (fecha, qué fue, su rol, resultado y liga de evidencia)
+    "num": "LOGRO_★",
+    "titulo": {
+      "es": "HPE Day [año por confirmar] - Guadalajara",
+      "en": "HPE Day [year TBC] - Guadalajara"
+    },
+    "apartados": [
+      {
+        "etiqueta": "lbl_reto",
+        "texto": {
+          "es": "[Por confirmar: qué fue el evento y el reto]",
+          "en": "[TBC: what the event and the challenge were]"
+        }
+      },
+      {
+        "etiqueta": "lbl_rol",
+        "texto": {
+          "es": "[Por confirmar: qué hice yo]",
+          "en": "[TBC: what I did]"
+        }
+      }
+    ],
+    "cifra": {
+      "es": "[Resultado]",
+      "en": "[Result]"
+    },
+    "detalle": {
+      "es": "[por confirmar]",
+      "en": "[to be confirmed]"
     }
   },
   {
