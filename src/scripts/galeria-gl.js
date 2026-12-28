@@ -60,26 +60,33 @@ export function pintorGL(tira) {
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, sombreador(gl.VERTEX_SHADER, VERTICES));
-  gl.attachShader(prog, sombreador(gl.FRAGMENT_SHADER, PIXELES));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  const U = {};
-  for (const n of ['uVista', 'uCaja', 'uVel', 'uCurva', 'uTam', 'uTex']) U[n] = gl.getUniformLocation(prog, n);
+  // todo lo que vive en la tarjeta de video. Se vuelve a armar si el navegador la suelta y la
+  // regresa (pasa en celulares, al volver de otra app): sin esto la galería se quedaba en negro
+  let U, vacia;
+  const arma = () => {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sombreador(gl.VERTEX_SHADER, VERTICES));
+    gl.attachShader(prog, sombreador(gl.FRAGMENT_SHADER, PIXELES));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+    U = {};
+    for (const n of ['uVista', 'uCaja', 'uVel', 'uCurva', 'uTam', 'uTex']) U[n] = gl.getUniformLocation(prog, n);
 
-  // la tira de franjas: pares de puntos arriba y abajo, de izquierda a derecha
-  const v = new Float32Array((FRANJAS + 1) * 4);
-  for (let i = 0; i <= FRANJAS; i++) v.set([i / FRANJAS, 0, i / FRANJAS, 1], i * 4);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'a');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.uniform1i(U.uTex, 0);
+    // la tira de franjas: pares de puntos arriba y abajo, de izquierda a derecha
+    const v = new Float32Array((FRANJAS + 1) * 4);
+    for (let i = 0; i <= FRANJAS; i++) v.set([i / FRANJAS, 0, i / FRANJAS, 1], i * 4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1i(U.uTex, 0);
+    vacia = textura(null);
+    return true;
+  };
 
   /* ---------- texturas: una por foto, se suben cuando la imagen ya está decodificada ---------- */
   const textura = (fuente) => {
@@ -96,7 +103,7 @@ export function pintorGL(tira) {
     else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     return t;
   };
-  const vacia = textura(null);
+  if (!arma()) return null;
   const texturas = new Map();
   let pedir = () => {};
   const prepara = (src) => {
@@ -135,6 +142,24 @@ export function pintorGL(tira) {
     return null;
   };
 
+  const medida = (w, h) => {
+    W = w; H = h; fondo = fondoPara(w);
+    gl.uniform2f(U.uCurva, PERSPECTIVA, fondo);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    lienzo.width = Math.round(w * dpr);
+    lienzo.height = Math.round(h * dpr);
+    gl.viewport(0, 0, lienzo.width, lienzo.height);
+    if (!lienzo.isConnected) tira.prepend(lienzo);
+  };
+  lienzo.addEventListener('webglcontextlost', (e) => e.preventDefault());   // así el navegador la regresa
+  lienzo.addEventListener('webglcontextrestored', () => {
+    texturas.clear();
+    if (!arma()) return;
+    medida(W, H);
+    for (const c of ultimas) for (const s of c.fila) { prepara(s.f.chica); prepara(s.src); }
+    pedir();
+  });
+
   return {
     fondo: fondoPara,
     a30: false,                    // en la tarjeta de video aguanta los 60 fps
@@ -144,15 +169,7 @@ export function pintorGL(tira) {
     cambia() { pedir(); },
     prepara,
     conecta(fn) { pedir = fn; },
-    medida(w, h) {
-      W = w; H = h; fondo = fondoPara(w);
-      gl.uniform2f(U.uCurva, PERSPECTIVA, fondo);
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      lienzo.width = Math.round(w * dpr);
-      lienzo.height = Math.round(h * dpr);
-      gl.viewport(0, 0, lienzo.width, lienzo.height);
-      if (!lienzo.isConnected) tira.prepend(lienzo);
-    },
+    medida,
     dibuja(activas, { e, estira, incl }) {
       ultimas = activas;
       gl.clearColor(0, 0, 0, 0);

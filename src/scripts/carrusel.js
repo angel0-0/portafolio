@@ -21,9 +21,12 @@ export function iniciarCarrusel() {
     const k = c.cloneNode(true);
     k.classList.remove('vis');
     k.setAttribute('aria-hidden', 'true');
+    k.removeAttribute('tabindex');
     k.querySelectorAll('a,button').forEach((el) => { el.tabIndex = -1; });
     return k;
   });
+  // con teclado: Tab llega a cada tarjeta y Enter la abre (las copias no cuentan)
+  originales.forEach((c) => { c.tabIndex = 0; });
   copias().reverse().forEach((k) => cg.prepend(k));
   copias().forEach((k) => cg.append(k));
   // el carrusel aparece completo de una vez (antes cada tarjeta aparecía por su cuenta y la
@@ -86,8 +89,11 @@ export function iniciarCarrusel() {
     if (e.target.closest('a')) return;
     const c = e.target.closest('.case') || tocada;
     tocada = null;
-    if (c) abre(c);
+    if (c) abre(c, c, originales[[...cg.children].indexOf(c) % N]);
   }, true);
+  cg.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && originales.includes(e.target)) abre(e.target);
+  });
 
   const abre = prepararCarta();
 }

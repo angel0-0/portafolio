@@ -17,6 +17,18 @@ const deco = archivo => `${BASE}/assets/deco/${archivo}`;
 
 /* el lema del hero se escribe en vivo (src/scripts/lema.js) */
 escribirLema();
+document.documentElement.classList.add('js', 'listo');   // ver el script del <head> en Base.astro
+$('#anio').textContent = new Date().getFullYear();
+
+/* el parpadeo del título: medio segundo cada 7 s y solo si se está viendo. Como animación
+   infinita ocupaba el procesador todo el tiempo, aunque el título ya no estuviera en pantalla */
+if(!REDUCED){
+  const h1 = $('.hero h1');
+  let seVe = false;
+  new IntersectionObserver(([e])=>{ seVe = e.isIntersecting; }).observe(h1);
+  h1.addEventListener('animationend', e=>{ if(e.target === h1) h1.classList.remove('glitch'); });
+  setInterval(()=>{ if(seVe && !document.hidden) h1.classList.add('glitch'); }, 7000);
+}
 
 /* ============================================================
    MENÚ HAMBURGUESA
@@ -232,7 +244,7 @@ const CMD = {
   es:{
     help:'comandos: whoami · skills · cat gatos · sudo contratar · gg · lang en · clear\n(¿y más?)',
     whoami:'angel ..¿?',
-    skills:'python · sql · power bi · excel avanzado · google workspace · github · desarrollo web · ia aplicada\nfotografía: retratos · eventos · productos · urbano',
+    skills:'python · sql · power bi · excel avanzado · google workspace · github · desarrollo web · ia aplicada\nfotografía: retratos · urbano · por encargo: eventos y productos',
     'cat gatos': CATS_ART + '\nkami: supervisa todo desde el punto más alto.\norión: atención al cliente (te ve y corre).',
     'sudo contratar':'[sudo] contraseña: ********\npermiso concedido ✔ redirigiendo a contacto…',
     gg:'gg wp',
@@ -247,7 +259,7 @@ const CMD = {
   en:{
     help:'commands: whoami · skills · cat cats · sudo hire · gg · lang es · clear\n(and more?)',
     whoami:'angel ..¿?',
-    skills:'python · sql · power bi · advanced excel · google workspace · github · web development · applied ai\nphotography: portraits · events · products · urban',
+    skills:'python · sql · power bi · advanced excel · google workspace · github · web development · applied ai\nphotography: portraits · urban · on commission: events and products',
     'cat cats': CATS_ART + '\nkami: supervises everything from the highest point.\norion: customer service — sees you, then runs.',
     'sudo hire':'[sudo] password: ********\npermission granted ✔ redirecting to contact…',
     gg:'gg wp',

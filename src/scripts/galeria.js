@@ -20,6 +20,8 @@
      o con ?dom en la dirección para comparar.
    ============================================================ */
 
+import { encierraFoco } from './foco.js';
+
 const CAPAS = [
   // de adelante hacia atrás. prof: cuánto se mueve con el arrastre (las de atrás, menos);
   // alto: alto de la foto y hueco: espacio entre fotos (pc / cel); amp: cuánto sube y baja
@@ -305,7 +307,7 @@ function motor(tira, todas, pinta) {
   /* ---------- filtros: cambian la fila de fotos ---------- */
   const filtros = [...document.querySelectorAll('.filtros button')];
   filtros.forEach((b) => b.addEventListener('click', () => {
-    filtros.forEach((x) => x.classList.toggle('active', x === b));
+    filtros.forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
     const cat = b.dataset.cat;
     tira.classList.add('cambia');
     setTimeout(() => {
@@ -330,6 +332,7 @@ function motor(tira, todas, pinta) {
      VISOR: crece desde el cuadro, flechas, teclado y deslizar
      ============================================================ */
   const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img'), lbCount = document.getElementById('lb-count');
+  encierraFoco(lb);
   let idx = 0, origen = null, cierre = null, volver = null;
   const desde = (de, a) => `translate(${de.left - a.left}px,${de.top - a.top}px) scale(${de.width / a.width},${de.height / a.height})`;
   function medida(f) {

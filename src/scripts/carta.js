@@ -7,9 +7,10 @@
    3. ya de frente, se va al centro de la pantalla y (en pc) se ensancha para que la
       información se lea mejor; en celular conserva su ancho.
    Al cerrar (✕, Esc o tocando fuera) regresa a su lugar y baja.
-   La usa el carrusel (carrusel.js): abre(tarjeta, desde), donde «desde» es lo que se tocó
-   (si no se da, la misma tarjeta).
+   La usa el carrusel (carrusel.js): abre(tarjeta, desde, vuelve), donde «desde» es lo que se
+   tocó y «vuelve» a dónde regresa el foco al cerrar (si no se dan, la misma tarjeta).
    ============================================================ */
+import { encierraFoco } from './foco.js';
 
 const EASE = 'cubic-bezier(.2,.75,.2,1)';
 const LEVANTA = 'translateY(-14px) scale(1.04)', QUIETA = 'translateY(0) scale(1)';
@@ -20,7 +21,8 @@ export function prepararCarta() {
   const visor = document.getElementById('carta-visor');
   const carta = visor?.querySelector('.carta-grande');
   const cara = visor?.querySelector('.carta-cara');
-  let origen = null, inicio = null, cierre = null, vuelta = 0;
+  let origen = null, foco = null, inicio = null, cierre = null, vuelta = 0;
+  if (visor) encierraFoco(visor);
   const detiene = () => carta.getAnimations().forEach((a) => a.cancel());
 
   // a dónde se abre: centrada en la pantalla, más ancha que la tarjeta y con la altura que
@@ -34,23 +36,26 @@ export function prepararCarta() {
     return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h };
   }
 
-  async function abre(c, de = c) {
+  async function abre(c, de = c, vuelve = de) {
     if (!visor) return;
     clearTimeout(cierre);
     detiene();
     if (origen) origen.style.visibility = '';
     const n = ++vuelta;
-    origen = de;
+    origen = de; foco = vuelve;
     const k = c.cloneNode(true);
     k.classList.remove('rev', 'vis');
     k.removeAttribute('aria-hidden');
+    k.removeAttribute('tabindex');
     k.querySelectorAll('a,button').forEach((el) => el.removeAttribute('tabindex'));
     cara.replaceChildren(k);
+    visor.setAttribute('aria-label', k.querySelector('h3')?.textContent || '');
     visor.hidden = false;
     document.body.style.overflow = 'hidden';
     const r = de.getBoundingClientRect();
     inicio = { left: r.left, top: r.top, width: r.width, height: r.height };
     const fin = destino(inicio);
+    if (carta.offsetHeight > fin.height) k.tabIndex = 0;   // no cabe completa: con teclado se puede recorrer
     Object.assign(carta.style, caja(reducido ? fin : inicio));
     de.style.visibility = 'hidden';               // la carta sale de su lugar en el carrusel
     requestAnimationFrame(() => visor.classList.add('abierto'));
@@ -96,7 +101,8 @@ export function prepararCarta() {
     }
     visor.hidden = true;
     detiene();
-    if (de) { de.style.visibility = ''; de.focus?.({ preventScroll: true }); }
+    if (de) de.style.visibility = '';
+    foco?.focus({ preventScroll: true });
     origen = null;
   }
   document.getElementById('carta-cerrar')?.addEventListener('click', cierra);
