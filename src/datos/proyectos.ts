@@ -355,8 +355,8 @@ export const proyectos: Proyecto[] = [
       }
     ],
     "cifra": {
-      "es": "+60%",
-      "en": "+60%"
+      "es": "−60%",
+      "en": "−60%"
     },
     "detalle": {
       "es": "menos tiempo de proceso",

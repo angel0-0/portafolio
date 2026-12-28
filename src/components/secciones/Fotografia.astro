@@ -19,12 +19,12 @@ const galeria = await fotosGaleria();
       <p>{tx.foto_copy}</p>
     </div>
     <div class="filtros" role="group" aria-label={tx.a_filtros}>
-      <button class="active" data-cat="todo">{tx.f_todo}</button>
-      <button data-cat="retratos">{tx.f_retratos}</button>
-      <button data-cat="urbano">{tx.f_urbano}</button>
-      <button data-cat="ediciones">{tx.f_ediciones}</button>
-      <button data-cat="gatos">{tx.f_gatos}</button>
-      <button data-cat="motos">{tx.f_motos}</button>
+      <button class="active" aria-pressed="true" data-cat="todo">{tx.f_todo}</button>
+      <button aria-pressed="false" data-cat="retratos">{tx.f_retratos}</button>
+      <button aria-pressed="false" data-cat="urbano">{tx.f_urbano}</button>
+      <button aria-pressed="false" data-cat="ediciones">{tx.f_ediciones}</button>
+      <button aria-pressed="false" data-cat="gatos">{tx.f_gatos}</button>
+      <button aria-pressed="false" data-cat="motos">{tx.f_motos}</button>
     </div>
     <!-- galería flotante: la arma src/scripts/galeria.js con las fotos de esta lista -->
     <div class="tira" id="tira" role="group" aria-label={tx.a_galeria}></div>
@@ -36,7 +36,7 @@ const galeria = await fotosGaleria();
     <ul class="fotos-lista" id="fotos-lista">
       {galeria.map((f) => (
         <li data-cat={f.cat} data-full={f.full} data-chica={f.chica} data-w={f.ancho} data-h={f.alto}>
-          <a href={f.full} target="_blank" rel="noopener"><img data-mini src={f.mini} width={f.ancho} height={f.alto} alt={tx[`alt_${f.cat}`]} loading="lazy" decoding="async"></a>
+          <a href={f.full} target="_blank" rel="noopener"><img data-mini src={f.mini} width={f.ancho} height={f.alto} alt={f.alt[lang]} loading="lazy" decoding="async"></a>
         </li>
       ))}
     </ul>

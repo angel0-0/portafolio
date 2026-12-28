@@ -19,15 +19,18 @@ npm run preview    # sirve lo compilado
 | Las fotos de la galería, o agregar una | `src/datos/fotos.ts` y el `.jpg` en `src/assets/fotos/` |
 | Una sección de la página | `src/components/secciones/` |
 | Colores, tipografías y estilos | `src/estilos/global.css` |
-| Menú, galería, carrusel, consola, luna, gatos y pétalos | `src/scripts/sitio.js` |
-| CV que se descarga, imagen al compartir, gatos y luna | `public/assets/` |
+| Menú, consola, luna, estrellas, gatos y terminal | `src/scripts/sitio.js` |
+| Galería y visor de fotos | `src/scripts/galeria.js` (acomodo y mando) y `galeria-gl.js` (dibujo en WebGL) |
+| Carrusel de «Sistemas» y la tarjeta en grande | `src/scripts/carrusel.js` y `carta.js` |
+| Fichas de «Sobre mí», pétalos, lema del inicio y barra de experiencia | `src/scripts/fichas.js`, `petalos.js`, `lema.js` y `xp.js` |
+| CV que se descarga, imagen al compartir (`og.jpg` y `og-en.jpg`), gatos y luna | `public/assets/` |
 | Topes de peso | `herramientas/presupuesto.mjs` |
 
 Ningún componente tiene texto escrito dentro: todo vive en `src/datos/`.
 
 Para agregar una foto: `node herramientas/marco.mjs <foto original> <nombre.jpg>` la deja en
 `src/assets/fotos/` con el mismo marco blanco que las demás (40 px con el lado largo a 1680);
-luego se agrega su línea en `src/datos/fotos.ts`. Al compilar, Astro saca la miniatura y la
+luego se agrega su línea en `src/datos/fotos.ts`, con qué se ve en ella en los dos idiomas. Al compilar, Astro saca la miniatura y la
 foto del visor en WebP.
 
 ## Publicar

@@ -11,7 +11,7 @@ import Titulo from '../Titulo.astro';
   <div class="wrap" style="position:relative">
     <p class="kicker revela">{tx.contacto_kicker}</p>
     <Titulo texto={tx.contacto_title} clase="s-title serif-title" />
-    <a class="contact-cta" href="mailto:angel.herr.808@gmail.com">{tx.contacto_cta}</a>
+    <a class="contact-cta" href={`https://wa.me/525537308840?text=${encodeURIComponent(tx.contacto_wa)}`} target="_blank" rel="noopener">{tx.contacto_cta}</a>
     <div class="contact-links">
       <a href="https://www.instagram.com/angel.808_" target="_blank" rel="noopener">Instagram</a>
       <a href="https://www.linkedin.com/in/angelcattastrophic" target="_blank" rel="noopener" id="linkedin-link">LinkedIn</a>

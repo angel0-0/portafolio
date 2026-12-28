@@ -1,0 +1,28 @@
+---
+// Página para direcciones que no existen (GitHub Pages sirve 404.html). Va en los dos idiomas
+// porque no se sabe de cuál venía la visita.
+import '../estilos/global.css';
+import { portada } from '../lib/i18n';
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0A0B">
+<title>404 — Angel Herrera</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="perdida">
+  <p class="kicker">404 · 迷子</p>
+  <h1 class="serif-title">Esta página no existe</h1>
+  <p>No me sé ubicar, pero siempre llego. <span lang="en">This page doesn't exist.</span></p>
+  <div class="hero-actions">
+    <a class="contact-cta cta-sm" href={portada('es')}>Ir al inicio</a>
+    <a class="contact-cta cta-sm cta-ghost" href={portada('en')} hreflang="en" lang="en">Go to home</a>
+  </div>
+</main>
+</body>
+</html>

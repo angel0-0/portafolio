@@ -46,7 +46,7 @@ import Titulo from '../Titulo.astro';
       ))}
     </div>
 
-    <div class="tools rev" aria-label={tx.a_tools}>
+    <div class="tools rev" role="group" aria-label={tx.a_tools}>
       <span>Python</span><span>SQL</span><span>Power BI</span><span>Excel++</span><span>Google Workspace</span><span>GitHub</span><span>HTML · CSS · JS</span><span>Astro</span><span>Cloudflare</span><span>{tx.tool_ia}</span>
     </div>
 
@@ -64,9 +64,9 @@ import Titulo from '../Titulo.astro';
     </div>
   </div>
   <!-- la tarjeta abierta en grande (src/scripts/carrusel.js): cara y dorso, como carta -->
-  <div class="carta-visor" id="carta-visor" hidden>
+  <div class="carta-visor" id="carta-visor" hidden role="dialog" aria-modal="true">
     <button class="lb-btn lb-close" id="carta-cerrar" type="button" aria-label={tx.a_cerrar}>✕</button>
-    <div class="carta-grande" role="dialog" aria-modal="true">
+    <div class="carta-grande">
       <div class="carta-cara"></div>
       <div class="carta-dorso" aria-hidden="true"><span>光</span></div>
     </div>

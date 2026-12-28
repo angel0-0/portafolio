@@ -8,7 +8,7 @@ const tx = t(lang);
      Seguridad: 100% cliente, respuestas hardcodeadas, sin eval(),
      sin red, input escapado vía textContent. Ver brief §6. -->
 <section id="consola" aria-label={tx.a_consola}>
-  <img class="kami-dormida" src={ruta('assets/deco/kami-dormida.webp')} alt="" aria-hidden="true" width="300" height="228" loading="lazy" decoding="async">
+  <img class="kami-dormida" src={ruta('assets/deco/kami-dormida.webp')} alt="" aria-hidden="true" width="300" height="203" loading="lazy" decoding="async">
   <div class="console">
     <div class="console-bar">angel://consola — λ shell</div>
     <div class="console-out" id="c-out" aria-live="polite"></div>
@@ -20,5 +20,5 @@ const tx = t(lang);
 </section>
 
 <footer>
-  <span class="k" aria-hidden="true">月 猫 星 ·</span> © 2026 Angel Herrera
+  <span class="k" aria-hidden="true">月 猫 星 ·</span> © <span id="anio">{new Date().getFullYear()}</span> Angel Herrera
 </footer>
