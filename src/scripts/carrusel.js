@@ -105,8 +105,10 @@ export function iniciarCarrusel() {
     if (!originales.includes(c)) return;
     cg.scrollIntoView({ block: 'center', behavior: 'instant' });
     cg.scrollTo({ left: bloque() + originales.indexOf(c) * paso(), behavior: 'instant' });
-    // un respiro para que el carrusel aparezca y se vea de dónde sale la carta
-    setTimeout(() => abre(c), reducido ? 0 : 500);
+    // un respiro para que el carrusel aparezca y se vea de dónde sale la carta; y se abre cuando el
+    // navegador queda libre, para que la vuelta no compita con la carga de la página
+    const libre = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 500 }) : setTimeout(f, 200));
+    setTimeout(() => libre(() => abre(c)), reducido ? 0 : 500);
   };
   addEventListener('hashchange', porLiga);
   // con las tipografías puestas, para que nada se mueva después (y sin esperarlas de más)

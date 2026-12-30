@@ -35,8 +35,8 @@ foto del visor en WebP.
 
 ## Links directos
 
-La dirección del navegador sigue a la sección que se ve, así que basta con copiarla. En inglés,
-lo mismo con `/portafolio/en/`.
+Se arman con la dirección del sitio más lo de abajo (`…/portafolio/#fotografia`); en inglés, con
+`/portafolio/en/`. La dirección del navegador cambia sola al elegir una sección en el menú.
 
 - Secciones: `#sistemas`, `#servicios`, `#fotografia`, `#rumbo` y `#contacto`.
 - Tarjetas de «Sistemas» (se abren solas en grande): `#` y el `id` de cada una en `src/datos/proyectos.ts`.

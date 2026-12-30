@@ -11,7 +11,6 @@
    tocó y «vuelve» a dónde regresa el foco al cerrar (si no se dan, la misma tarjeta).
    ============================================================ */
 import { encierraFoco } from './foco.js';
-import { ponLiga } from './ligas.js';
 
 const EASE = 'cubic-bezier(.2,.75,.2,1)';
 const LEVANTA = 'translateY(-14px) scale(1.04)', QUIETA = 'translateY(0) scale(1)';
@@ -44,7 +43,6 @@ export function prepararCarta() {
     if (origen) origen.style.visibility = '';
     const n = ++vuelta;
     origen = de; foco = vuelve;
-    if (vuelve.id) ponLiga(vuelve.id);            // la dirección queda lista para compartir esta tarjeta
     const k = c.cloneNode(true);
     k.classList.remove('rev', 'vis');
     k.removeAttribute('aria-hidden');
@@ -55,6 +53,7 @@ export function prepararCarta() {
     visor.setAttribute('aria-label', k.querySelector('h3')?.textContent || '');
     visor.hidden = false;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('en-carta');      // pétalos y estrellas en pausa: competían con la animación
     const r = de.getBoundingClientRect();
     inicio = { left: r.left, top: r.top, width: r.width, height: r.height };
     const fin = destino(inicio);
@@ -91,7 +90,6 @@ export function prepararCarta() {
     const n = ++vuelta;
     visor.classList.remove('abierto');
     document.body.style.overflow = '';
-    ponLiga('sistemas');
     const de = origen;
     if (!reducido && inicio) {
       // regresa a su lugar y baja
@@ -104,6 +102,7 @@ export function prepararCarta() {
       if (n !== vuelta) return;
     }
     visor.hidden = true;
+    document.body.classList.remove('en-carta');
     detiene();
     if (de) de.style.visibility = '';
     foco?.focus({ preventScroll: true });

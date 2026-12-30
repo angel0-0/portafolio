@@ -187,7 +187,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* pétalos AL FONDO: encima del fondo de cada sección (z:1),
    debajo del contenido (.wrap z:2) y de los gatos (z:3) */
 .petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.petals.pausado *{animation-play-state:paused !important}
+.petals.pausado *,.petals.pausado *::after,
+.en-carta .petals *,.en-carta .petals *::after,
+.stars.fuera .star,.en-carta .star{animation-play-state:paused !important}
+/* con una tarjeta abierta, además se ocultan: su desenfoque cuesta aunque estén quietos (en pc la
+   vuelta de la tarjeta bajaba a unos 20 cuadros por segundo) */
+.petals{transition:opacity .4s ease}
+.en-carta .petals{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
 
 /* Cada pétalo es una pila de cajas y cada caja mueve una sola cosa, todo con transform u
    opacity (lo que la tarjeta de video mueve sin redibujar):

@@ -4,7 +4,7 @@
 
 import { iniciarPetalos } from './petalos.js';
 import { escribirLema } from './lema.js';
-import { seguirSecciones } from './ligas.js';
+import { cuadraLiga } from './ligas.js';
 
 /* ============================================================
    UTILIDADES
@@ -69,6 +69,9 @@ $$('.stars').forEach(c=>{
     c.appendChild(s);
   }
 });
+/* las estrellas de una sección que no se ve descansan: animarlas todas a la vez trababa lo demás */
+const cieloObs = new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('fuera', !e.isIntersecting)));
+$$('.stars').forEach(c=>cieloObs.observe(c));
 
 /* luna: click → luna cuadrada de Minecraft por unos segundos */
 const moonEl = $('img.moon');
@@ -187,7 +190,7 @@ if($('#tira')){
 }
 
 /* links directos a cada sección (src/scripts/ligas.js) */
-seguirSecciones();
+cuadraLiga();
 
 /* carrusel de Sistemas (src/scripts/carrusel.js) */
 if($('#case-grid')) import('./carrusel.js').then(m=>m.iniciarCarrusel());
