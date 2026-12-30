@@ -20,6 +20,9 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 8px);overf
 /* al entrar con un link directo el salto no se anima (Chrome lo sumaba al ajuste y se pasaba de
    largo): lo suave empieza con el primer gesto (src/scripts/ligas.js pone la clase) */
 html.js:not(.suave){scroll-behavior:auto}
+/* el lugar de la barra de desplazamiento se queda apartado: al abrir o cerrar una tarjeta o una
+   foto la barra se quita y se pone, y la página completa brincaba 15 px */
+html{scrollbar-gutter:stable}
 body{
   font-family:var(--body);
   font-weight:400;
@@ -556,9 +559,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .carta-cara,.carta-dorso{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .carta-cara{height:100%}
 .carta-cara .case{
-  height:100%;overflow:auto;transform:none !important;cursor:default;border-color:var(--oro);
+  height:100%;overflow:hidden;transform:none !important;cursor:default;border-color:var(--oro);
   box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 50px -20px rgba(201,162,39,.35);
 }
+/* barra solo si el texto no cabe (carta.js le pone tabindex): con «auto» salía a media animación,
+   reacomodaba el texto y ya no se quitaba */
+.carta-cara .case[tabindex]{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--oro) transparent}
 .carta-dorso{
   position:absolute;inset:0;transform:rotateY(180deg);border-radius:14px;display:grid;place-items:center;
   background:repeating-linear-gradient(45deg,rgba(201,162,39,.12) 0 2px,transparent 2px 14px),linear-gradient(160deg,#3d0e17,var(--vino));

@@ -21,7 +21,7 @@ export function prepararCarta() {
   const visor = document.getElementById('carta-visor');
   const carta = visor?.querySelector('.carta-grande');
   const cara = visor?.querySelector('.carta-cara');
-  let origen = null, foco = null, inicio = null, cierre = null, vuelta = 0;
+  let origen = null, foco = null, inicio = null, descanso = null, vuelta = 0;
   if (visor) encierraFoco(visor);
   const detiene = () => carta.getAnimations().forEach((a) => a.cancel());
 
@@ -38,7 +38,7 @@ export function prepararCarta() {
 
   async function abre(c, de = c, vuelve = de) {
     if (!visor) return;
-    clearTimeout(cierre);
+    clearTimeout(descanso);
     detiene();
     if (origen) origen.style.visibility = '';
     const n = ++vuelta;
@@ -102,7 +102,8 @@ export function prepararCarta() {
       if (n !== vuelta) return;
     }
     visor.hidden = true;
-    document.body.classList.remove('en-carta');
+    // el fondo se vuelve a mover cuando la tarjeta ya aterrizó: arrancar a la vez trababa el final
+    descanso = setTimeout(() => document.body.classList.remove('en-carta'), 350);
     detiene();
     if (de) de.style.visibility = '';
     foco?.focus({ preventScroll: true });
