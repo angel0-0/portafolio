@@ -17,6 +17,9 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 8px);overflow-anchor:none}
+/* al entrar con un link directo el salto no se anima (Chrome lo sumaba al ajuste y se pasaba de
+   largo): lo suave empieza con el primer gesto (src/scripts/ligas.js pone la clase) */
+html.js:not(.suave){scroll-behavior:auto}
 body{
   font-family:var(--body);
   font-weight:400;

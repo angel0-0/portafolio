@@ -9,6 +9,7 @@
    ============================================================ */
 
 import { prepararCarta } from './carta.js';
+import { destinoLiga } from './ligas.js';
 
 export function iniciarCarrusel() {
   const cg = document.getElementById('case-grid');
@@ -22,6 +23,7 @@ export function iniciarCarrusel() {
     k.classList.remove('vis');
     k.setAttribute('aria-hidden', 'true');
     k.removeAttribute('tabindex');
+    k.removeAttribute('id');
     k.querySelectorAll('a,button').forEach((el) => { el.tabIndex = -1; });
     return k;
   });
@@ -96,4 +98,17 @@ export function iniciarCarrusel() {
   });
 
   const abre = prepararCarta();
+
+  /* ---------- link directo a una tarjeta: la centra y la abre ---------- */
+  const porLiga = () => {
+    const c = destinoLiga();
+    if (!originales.includes(c)) return;
+    cg.scrollIntoView({ block: 'center', behavior: 'instant' });
+    cg.scrollTo({ left: bloque() + originales.indexOf(c) * paso(), behavior: 'instant' });
+    // un respiro para que el carrusel aparezca y se vea de dónde sale la carta
+    setTimeout(() => abre(c), reducido ? 0 : 500);
+  };
+  addEventListener('hashchange', porLiga);
+  // con las tipografías puestas, para que nada se mueva después (y sin esperarlas de más)
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => requestAnimationFrame(porLiga));
 }

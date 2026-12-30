@@ -4,6 +4,7 @@
 
 import { iniciarPetalos } from './petalos.js';
 import { escribirLema } from './lema.js';
+import { seguirSecciones } from './ligas.js';
 
 /* ============================================================
    UTILIDADES
@@ -184,6 +185,9 @@ if($('#tira')){
   },{rootMargin:'800px 0px'});
   galObs.observe($('#fotografia'));
 }
+
+/* links directos a cada sección (src/scripts/ligas.js) */
+seguirSecciones();
 
 /* carrusel de Sistemas (src/scripts/carrusel.js) */
 if($('#case-grid')) import('./carrusel.js').then(m=>m.iniciarCarrusel());

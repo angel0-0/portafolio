@@ -3,6 +3,7 @@
 // Para agregar un proyecto: copia una ficha completa y cambia sus textos (es y en).
 // «etiqueta» es una clave de textos.ts (lbl_reto, lbl_que_es, lbl_hago, lbl_rol…).
 // «html: true» solo en textos con ligas fijas escritas aquí.
+// «id» es su link directo (…/portafolio/#erp): sin espacios ni acentos, y no se cambia una vez compartido.
 // Un apartado puede ser una «lista» en vez de un texto (por ejemplo, los sitios web).
 
 type Texto = { es: string; en: string };
@@ -10,6 +11,7 @@ type Apartado =
   | { etiqueta: string; texto: Texto; html?: boolean }
   | { etiqueta: string; lista: { nombre: string; url?: string }[] };
 export type Proyecto = {
+  id: string;
   num: string;
   titulo: Texto;
   apartados: Apartado[];
@@ -28,6 +30,7 @@ const sitios = [
 
 export const proyectos: Proyecto[] = [
   {
+    "id": "erp",
     "num": "EN_CURSO_01",
     "titulo": {
       "es": "ERP a la medida · mi trabajo actual",
@@ -59,6 +62,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "sitios-web",
     "num": "EN_CURSO_02",
     "titulo": {
       "es": "Sitios web para negocios",
@@ -94,6 +98,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "cute-catalog",
     "num": "EN_CURSO_03",
     "titulo": {
       "es": "Cute Catalog · catálogos para emprendedoras",
@@ -132,6 +137,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "bissman",
     "num": "EN_CURSO_04",
     "titulo": {
       "es": "BissMan · app para administrar negocios",
@@ -163,6 +169,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "innovation-2026",
     "num": "LOGRO_★",
     "titulo": {
       "es": "Innovation Meetup 2026 - Cancún",
@@ -201,6 +208,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "innovation-2025",
     "num": "LOGRO_★",
     "titulo": {
       "es": "Innovation Meetup 2025 - Cancún",
@@ -240,6 +248,7 @@ export const proyectos: Proyecto[] = [
   },
   {
     // Datos de su reconocimiento en LinkedIn (expedido por la Universidad Tecmilenio, oct 2026)
+    "id": "hpe-day",
     "num": "LOGRO_★",
     "titulo": {
       "es": "HPE Day 2026 - Guadalajara",
@@ -271,6 +280,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "ford",
     "num": "LOGRO_★",
     "titulo": {
       "es": "Ford Ingenious Minds Academy 2026",
@@ -302,6 +312,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "pruebas-rrhh",
     "num": "CASO_01",
     "titulo": {
       "es": "Automatización de pruebas de RRHH",
@@ -333,6 +344,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "digitalizacion",
     "num": "CASO_02",
     "titulo": {
       "es": "Digitalización de documentos",
@@ -364,6 +376,7 @@ export const proyectos: Proyecto[] = [
     }
   },
   {
+    "id": "ventas-stock",
     "num": "CASO_03",
     "titulo": {
       "es": "Análisis de ventas y stock",

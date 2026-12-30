@@ -33,6 +33,14 @@ Para agregar una foto: `node herramientas/marco.mjs <foto original> <nombre.jpg>
 luego se agrega su línea en `src/datos/fotos.ts`, con qué se ve en ella en los dos idiomas. Al compilar, Astro saca la miniatura y la
 foto del visor en WebP.
 
+## Links directos
+
+La dirección del navegador sigue a la sección que se ve, así que basta con copiarla. En inglés,
+lo mismo con `/portafolio/en/`.
+
+- Secciones: `#sistemas`, `#servicios`, `#fotografia`, `#rumbo` y `#contacto`.
+- Tarjetas de «Sistemas» (se abren solas en grande): `#` y el `id` de cada una en `src/datos/proyectos.ts`.
+
 ## Publicar
 
 Cada push a `main` compila y publica solo (`.github/workflows/publicar.yml`). Para que

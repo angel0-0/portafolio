@@ -22,7 +22,7 @@ import Titulo from '../Titulo.astro';
     <div class="case-grid rev" id="case-grid">
       <!-- Las tarjetas salen de src/datos/proyectos.ts, en ese orden. -->
       {proyectos.map((p) => (
-        <article class="case">
+        <article class="case" id={p.id}>
           <span class="num">{p.num}</span>
           <h3>{p.titulo[lang]}</h3>
           <dl>
@@ -50,7 +50,7 @@ import Titulo from '../Titulo.astro';
       <span>Python</span><span>SQL</span><span>Power BI</span><span>Excel++</span><span>Google Workspace</span><span>GitHub</span><span>HTML · CSS · JS</span><span>Astro</span><span>Cloudflare</span><span>{tx.tool_ia}</span>
     </div>
 
-    <div class="servicios">
+    <div class="servicios" id="servicios">
       <p class="kicker rev">{tx.serv_kicker}</p>
       <Titulo texto={tx.serv_title} clase="serv-title" como="h3" />
       <div class="serv-grid">
